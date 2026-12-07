@@ -1,6 +1,6 @@
 {
- "versao": 16,
- "atualizadoEm": "2026-11-18T14:07:38.024Z",
+ "versao": 17,
+ "atualizadoEm": "2026-12-07T23:38:06.653Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -822,6 +822,157 @@
    ],
    "fonte": "Painel oficial da Liga Neo SJ • publicado em 17/11/2026",
    "destaqueJogadorId": "renne-andre"
+  },
+  {
+   "id": "2026-12-jogo-01",
+   "titulo": "Jogo 01",
+   "rodada": 1,
+   "mes": "2026-12",
+   "data": "2026-12-07",
+   "hora": "19:10",
+   "local": "Arena Lobos",
+   "mandanteId": "al-ec",
+   "visitanteId": "al-fc",
+   "golsMandante": 8,
+   "golsVisitante": 8,
+   "vencedorId": "",
+   "situacao": "encerrado",
+   "resumo": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro. Série do mês: AL EC 0 x 0 AL FC. Faltas: AL EC 2 x 6 AL FC. Seleção da rodada: Renan (6,7), Ramiri (7,8), Mago (7,8), Wellington (9,1), Rato (8,5), Caio (7,8) e Bruninho (9,6).",
+   "destaque": "Craque do jogo: Bruninho, com 3 gols e nota 9,6.",
+   "eventos": [
+    {
+     "id": "mxdtvicd6yif7",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "",
+     "minuto": 1
+    },
+    {
+     "id": "mxdu27tp0t98n",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "renne-andre",
+     "assistenciaId": "neto-brito",
+     "minuto": 6
+    },
+    {
+     "id": "mxducmbd5exiw",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "marcio-smith",
+     "assistenciaId": "",
+     "minuto": 14
+    },
+    {
+     "id": "mxdukhl51exsc",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "eduardo-rato",
+     "minuto": 21
+    },
+    {
+     "id": "mxdulbch064nl",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "vinni-mago",
+     "minuto": 21
+    },
+    {
+     "id": "mxdupzg5axm2k",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "bruno-ferraz",
+     "assistenciaId": "",
+     "minuto": 25
+    },
+    {
+     "id": "mxdurg4xgue3a",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "vinni-mago",
+     "assistenciaId": "eduardo-rato",
+     "minuto": 26
+    },
+    {
+     "id": "mxduwcgk4jk0s",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "caio-silva",
+     "assistenciaId": "",
+     "minuto": 30
+    },
+    {
+     "id": "mxdv2rwfg1be1",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "sergio-alves",
+     "assistenciaId": "caio-silva",
+     "minuto": 33
+    },
+    {
+     "id": "mxdv46rmlx62t",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "marcelo-cavalcanti",
+     "assistenciaId": "",
+     "minuto": 34
+    },
+    {
+     "id": "mxdvh3o601hip",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "renan-carioca",
+     "assistenciaId": "neto-brito",
+     "minuto": 43
+    },
+    {
+     "id": "mxdvpf9wo383k",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "daniel-freitas",
+     "assistenciaId": "",
+     "minuto": 50
+    },
+    {
+     "id": "mxdvrylckrxye",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "carlos-henrique",
+     "minuto": 52
+    },
+    {
+     "id": "mxdvsyns46hgk",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "bruno-ferraz",
+     "assistenciaId": "",
+     "minuto": 52
+    },
+    {
+     "id": "mxdvyv9qum9n2",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "bruno-ferraz",
+     "assistenciaId": "",
+     "minuto": 57
+    },
+    {
+     "id": "mxdw2rjadbwsd",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "eduardo-rato",
+     "assistenciaId": "ramiri",
+     "minuto": 60
+    }
+   ],
+   "incluidoNoTotalOficial": false,
+   "midia": [],
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 07/12/2026",
+   "destaqueJogadorId": "bruno-ferraz"
   }
  ],
  "totais": [
@@ -1099,6 +1250,15 @@
   }
  ],
  "noticias": [
+  {
+   "id": "jogo-01-dezembro-2026",
+   "data": "2026-12-07",
+   "categoria": "Resultado",
+   "ordem": 0,
+   "titulo": "AL EC e AL FC empatam por 8 x 8 no Jogo 01 de dezembro",
+   "imagem": "",
+   "texto": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro, na Arena Lobos. Série do mês: AL EC 0 x 0 AL FC.\n\nGols do AL EC: Wellington (3), Márcio, Mago, Chocolate, Ramiri e Rato. Assistências: Rato (2), Mago, Carlos e Ramiri.\nGols do AL FC: Bruninho (3), Renne, Caio, Garotinho, Marcelo e Renan. Assistências: Neto (2) e Caio.\n\nCraque do jogo: Bruninho, com nota 9,6.\n\nSeleção da rodada: Renan (6,7), Ramiri (7,8), Mago (7,8), Wellington (9,1), Rato (8,5), Caio (7,8) e Bruninho (9,6)."
+  },
   {
    "id": "novas-equipes-lobos",
    "data": "2026-11-18",
