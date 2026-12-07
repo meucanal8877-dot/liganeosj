@@ -1,6 +1,6 @@
 {
- "versao": 21,
- "atualizadoEm": "2026-12-07T23:45:08.420Z",
+ "versao": 22,
+ "atualizadoEm": "2026-12-07T23:45:16.922Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -525,7 +525,7 @@
    "rodada": 1,
    "mes": "2026-11",
    "data": "2026-11-09",
-   "hora": "19:00",
+   "hora": "19:15",
    "local": "Arena Lobos",
    "mandanteId": "al-ec",
    "visitanteId": "al-fc",
@@ -533,120 +533,80 @@
    "golsVisitante": 6,
    "vencedorId": "",
    "situacao": "encerrado",
-   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 6 x 3 no primeiro jogo de novembro e saiu na frente na série do mês (AL EC 0 x 1 AL FC). Faltas: AL EC 2 x 3 AL FC. Seleção da rodada: Renan (5,6), Ramiri (6,7), Neto (7,5), Serjão (8,5), Renne (8,2), Gleysson (7,9) e Mago (8,5).",
-   "destaque": "Craque do jogo: Mago, com 2 gols e nota 8,5.",
+   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 6 x 3 no Jogo 01 de novembro. Série do mês: AL EC 2 x 2 AL FC. Arena Lobos Futebol Clube é campeão de novembro! Faltas: AL EC 2 x 3 AL FC. Seleção da rodada: Mago (7,7) e Renne (8,2).",
+   "destaque": "Craque do jogo: Renne, com 1 gol, 1 assistência e nota 8,2.",
    "eventos": [
     {
-     "id": "2026-11-j01-01",
+     "id": "mw9ua0qwc7kfw",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "sergio-leopoldino",
+     "assistenciaId": "",
+     "minuto": 11
+    },
+    {
+     "id": "mw9uc5ixc2qz4",
      "tipo": "gol",
      "timeId": "al-ec",
      "jogadorId": "daniel-freitas",
      "assistenciaId": "",
-     "minuto": ""
+     "minuto": 13
     },
     {
-     "id": "2026-11-j01-02",
-     "tipo": "gol",
-     "timeId": "al-ec",
-     "jogadorId": "ramiri",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-03",
-     "tipo": "gol",
-     "timeId": "al-ec",
-     "jogadorId": "wellington-silva",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-04",
-     "tipo": "gol",
-     "timeId": "al-fc",
-     "jogadorId": "sergio-leopoldino",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-05",
-     "tipo": "gol",
-     "timeId": "al-fc",
-     "jogadorId": "sergio-leopoldino",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-06",
+     "id": "mw9ufieqvvpn8",
      "tipo": "gol",
      "timeId": "al-fc",
      "jogadorId": "renne-andre",
      "assistenciaId": "",
-     "minuto": ""
+     "minuto": 16
     },
     {
-     "id": "2026-11-j01-07",
+     "id": "mw9ui72zdt09v",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "carlos-henrique",
+     "minuto": 18
+    },
+    {
+     "id": "mw9uj6achuwlh",
      "tipo": "gol",
      "timeId": "al-fc",
      "jogadorId": "vinni-mago",
-     "assistenciaId": "",
-     "minuto": ""
+     "assistenciaId": "renne-andre",
+     "minuto": 18
     },
     {
-     "id": "2026-11-j01-08",
-     "tipo": "gol",
-     "timeId": "al-fc",
-     "jogadorId": "vinni-mago",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-09",
+     "id": "mw9uqovp8ueoo",
      "tipo": "gol",
      "timeId": "al-fc",
      "jogadorId": "neto-brito",
      "assistenciaId": "",
-     "minuto": ""
+     "minuto": 24
     },
     {
-     "id": "2026-11-j01-10",
-     "tipo": "assistencia",
+     "id": "mw9urz9hlg12o",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "sergio-leopoldino",
+     "assistenciaId": "gleysson-nascimento",
+     "minuto": 25
+    },
+    {
+     "id": "mw9vlni7nx5eq",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "vinni-mago",
+     "assistenciaId": "gleysson-nascimento",
+     "minuto": 47
+    },
+    {
+     "id": "mw9vxdlrlu3rz",
+     "tipo": "gol",
      "timeId": "al-ec",
-     "jogadorId": "carlos-henrique",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-11",
-     "tipo": "assistencia",
-     "timeId": "al-ec",
-     "jogadorId": "caio-silva",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-12",
-     "tipo": "assistencia",
-     "timeId": "al-fc",
-     "jogadorId": "renne-andre",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-13",
-     "tipo": "assistencia",
-     "timeId": "al-fc",
-     "jogadorId": "gleysson-nascimento",
-     "assistenciaId": "",
-     "minuto": ""
-    },
-    {
-     "id": "2026-11-j01-14",
-     "tipo": "assistencia",
-     "timeId": "al-fc",
-     "jogadorId": "gleysson-nascimento",
-     "assistenciaId": "",
-     "minuto": ""
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "caio-silva",
+     "minuto": 56
     }
    ],
    "incluidoNoTotalOficial": false,
@@ -657,8 +617,8 @@
      "url": "https://www.instagram.com/liganeosj/p/DfioC0mm7ul/"
     }
    ],
-   "fonte": "Post oficial @liganeosj de 09/11/2026",
-   "destaqueJogadorId": "vinni-mago"
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 07/12/2026",
+   "destaqueJogadorId": "renne-andre"
   },
   {
    "id": "2026-11-jogo-02",
@@ -1550,9 +1510,9 @@
    "data": "2026-11-09",
    "categoria": "Resultado",
    "ordem": 0,
-   "titulo": "AL FC vence o Jogo 01 de novembro por 6 x 3",
+   "titulo": "AL FC vence o Jogo 01 de novembro por 6 x 3 e é campeão do mês",
    "imagem": "escudo-al-fc.png",
-   "texto": "No primeiro jogo de novembro, na Arena Lobos, o Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 6 x 3 e abriu a série do mês em 1 x 0.\n\nGols do AL FC: Serjão (2), Mago (2), Renne e Neto. Assistências: Gleysson (2) e Renne.\nGols do AL EC: Chocolate, Ramiri e Wellington. Assistências: Carlos e Caio.\n\nCraque do jogo: Mago, com nota 8,5.\n\nSeleção da rodada: Renan (5,6), Ramiri (6,7), Neto (7,5), Serjão (8,5), Renne (8,2), Gleysson (7,9) e Mago (8,5)."
+   "texto": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 6 x 3 no Jogo 01 de novembro, na Arena Lobos. Série do mês: AL EC 2 x 2 AL FC. Arena Lobos Futebol Clube é campeão de novembro!\n\nGols do AL FC: Serjão (2), Mago (2), Renne e Neto. Assistências: Gleysson (2) e Renne.\nGols do AL EC: Chocolate, Ramiri e Wellington. Assistências: Carlos e Caio.\n\nCraque do jogo: Renne, com nota 8,2.\n\nSeleção da rodada: Mago (7,7) e Renne (8,2)."
   },
   {
    "id": "draft-novembro-2026",
