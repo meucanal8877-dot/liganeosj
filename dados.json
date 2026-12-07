@@ -1,6 +1,6 @@
 {
- "versao": 20,
- "atualizadoEm": "2026-12-07T23:44:58.914Z",
+ "versao": 21,
+ "atualizadoEm": "2026-12-07T23:45:08.420Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -674,7 +674,7 @@
    "golsVisitante": 10,
    "vencedorId": "",
    "situacao": "encerrado",
-   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 10 x 6 no Jogo 02 de novembro. Série do mês: AL EC 0 x 2 AL FC. Faltas: AL EC 4 x 3 AL FC. Seleção da rodada: Renan (4,7), Mago (7,5), Caio (8,1), Gleysson (9,9), Garotinho (8,5), Neto (8,2) e Renne (10,0).",
+   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 10 x 6 no Jogo 02 de novembro. Série do mês: AL EC 2 x 2 AL FC. Arena Lobos Futebol Clube é campeão de novembro! Faltas: AL EC 4 x 3 AL FC. Seleção da rodada: Mago (6,7) e Renne (10,0).",
    "destaque": "Craque do jogo: Renne, com 3 gols, 1 assistência e nota 10,0.",
    "eventos": [
     {
@@ -820,7 +820,7 @@
      "url": "https://www.instagram.com/liganeosj/p/Df0l9eqRepc/"
     }
    ],
-   "fonte": "Painel oficial da Liga Neo SJ • publicado em 17/11/2026",
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 07/12/2026",
    "destaqueJogadorId": "renne-andre"
   },
   {
@@ -1530,9 +1530,9 @@
    "data": "2026-11-16",
    "categoria": "Resultado",
    "ordem": 0,
-   "titulo": "AL FC vence o Jogo 02 de novembro por 10 x 6",
+   "titulo": "AL FC vence o Jogo 02 de novembro por 10 x 6 e é campeão do mês",
    "imagem": "escudo-al-fc.png",
-   "texto": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 10 x 6 no Jogo 02 de novembro, na Arena Lobos. Série do mês: AL EC 0 x 2 AL FC.\n\nGols do AL FC: Renne (3), Gleysson (2), Garotinho (2), Mago, Neto e Serjão. Assistências: Gleysson (2), Renne, Marcelo e Neto.\nGols do AL EC: gol contra, Rato, Caio, Bruninho, Wellington e Márcio. Assistências: Caio (2).\n\nCraque do jogo: Renne, com nota 10,0.\n\nSeleção da rodada: Renan (4,7), Mago (7,5), Caio (8,1), Gleysson (9,9), Garotinho (8,5), Neto (8,2) e Renne (10,0)."
+   "texto": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 10 x 6 no Jogo 02 de novembro, na Arena Lobos. Série do mês: AL EC 2 x 2 AL FC. Arena Lobos Futebol Clube é campeão de novembro!\n\nGols do AL FC: Renne (3), Gleysson (2), Garotinho (2), Mago, Neto e Serjão. Assistências: Gleysson (2), Renne, Marcelo e Neto.\nGols do AL EC: gol contra, Rato, Caio, Bruninho, Wellington e Márcio. Assistências: Caio (2).\n\nCraque do jogo: Renne, com nota 10,0.\n\nSeleção da rodada: Mago (6,7) e Renne (10,0)."
   },
   {
    "id": "fotos-jogo-02-novembro-2026",
