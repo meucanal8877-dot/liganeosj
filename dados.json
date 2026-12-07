@@ -1,6 +1,6 @@
 {
- "versao": 19,
- "atualizadoEm": "2026-12-07T23:44:45.253Z",
+ "versao": 20,
+ "atualizadoEm": "2026-12-07T23:44:58.914Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -1108,6 +1108,110 @@
    "midia": [],
    "fonte": "Painel oficial da Liga Neo SJ • publicado em 07/12/2026",
    "destaqueJogadorId": "renne-andre"
+  },
+  {
+   "id": "2026-11-jogo-03",
+   "titulo": "Jogo 03",
+   "rodada": 3,
+   "mes": "2026-11",
+   "data": "2026-11-23",
+   "hora": "19:10",
+   "local": "Arena Lobos",
+   "mandanteId": "al-ec",
+   "visitanteId": "al-fc",
+   "golsMandante": 6,
+   "golsVisitante": 4,
+   "vencedorId": "",
+   "situacao": "encerrado",
+   "resumo": "O Arena Lobos Esporte Clube venceu o Arena Lobos Futebol Clube por 6 x 4 no Jogo 03 de novembro. Série do mês: AL EC 2 x 2 AL FC. Arena Lobos Futebol Clube é campeão de novembro! Faltas: AL EC 4 x 4 AL FC. Seleção da rodada: Renne (6,7) e Mago (6,7).",
+   "destaque": "Craque do jogo: Mago, com 1 gol e nota 6,7.",
+   "eventos": [
+    {
+     "id": "mwttlmustu5j0",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "marcio-smith",
+     "assistenciaId": "",
+     "minuto": 3
+    },
+    {
+     "id": "mwttqcat8nklp",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "marcio-smith",
+     "minuto": 7
+    },
+    {
+     "id": "mwttrravy97vv",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "marcio-smith",
+     "assistenciaId": "wellington-silva",
+     "minuto": 8
+    },
+    {
+     "id": "mwttt9xuk5pa3",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "eduardo-rato",
+     "assistenciaId": "ramiri",
+     "minuto": 9
+    },
+    {
+     "id": "mwtu5qeftmzrd",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "sergio-alves",
+     "assistenciaId": "",
+     "minuto": 19
+    },
+    {
+     "id": "mwtu8aqnmd8a8",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "",
+     "assistenciaId": "",
+     "minuto": 21,
+     "contra": true
+    },
+    {
+     "id": "mwtuat5v9hzon",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "vinni-mago",
+     "assistenciaId": "neto-brito",
+     "minuto": 23
+    },
+    {
+     "id": "mwtuihx4nii8g",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "renne-andre",
+     "assistenciaId": "",
+     "minuto": 29
+    },
+    {
+     "id": "mwtutiwe3zalh",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "bruno-ferraz",
+     "assistenciaId": "",
+     "minuto": 35
+    },
+    {
+     "id": "mwtvnhemh97m2",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "marcelo-cavalcanti",
+     "assistenciaId": "neto-brito",
+     "minuto": 58
+    }
+   ],
+   "incluidoNoTotalOficial": false,
+   "midia": [],
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 07/12/2026",
+   "destaqueJogadorId": "vinni-mago"
   }
  ],
  "totais": [
@@ -1385,6 +1489,15 @@
   }
  ],
  "noticias": [
+  {
+   "id": "jogo-03-novembro-2026",
+   "data": "2026-11-23",
+   "categoria": "Resultado",
+   "ordem": 0,
+   "titulo": "AL EC vence o Jogo 03 de novembro por 6 x 4",
+   "imagem": "escudo-al-ec.png",
+   "texto": "O Arena Lobos Esporte Clube venceu o Arena Lobos Futebol Clube por 6 x 4 no Jogo 03 de novembro, na Arena Lobos. Série do mês: AL EC 2 x 2 AL FC. Arena Lobos Futebol Clube é campeão de novembro!\n\nGols do AL EC: Márcio (2), Ramiri, Rato, gol contra e Bruninho. Assistências: Márcio, Wellington e Ramiri.\nGols do AL FC: Garotinho, Mago, Renne e Marcelo. Assistências: Neto (2).\n\nCraque do jogo: Mago, com nota 6,7.\n\nSeleção da rodada: Renne (6,7) e Mago (6,7)."
+  },
   {
    "id": "jogo-04-novembro-2026",
    "data": "2026-11-30",
