@@ -1,6 +1,6 @@
 {
- "versao": 17,
- "atualizadoEm": "2026-12-07T23:38:06.653Z",
+ "versao": 18,
+ "atualizadoEm": "2026-12-07T23:44:27.606Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -837,7 +837,7 @@
    "golsVisitante": 8,
    "vencedorId": "",
    "situacao": "encerrado",
-   "resumo": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro. Série do mês: AL EC 0 x 0 AL FC. Faltas: AL EC 2 x 6 AL FC. Seleção da rodada: Renan (6,7), Ramiri (7,8), Mago (7,8), Wellington (9,1), Rato (8,5), Caio (7,8) e Bruninho (9,6).",
+   "resumo": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro. Série do mês: AL EC 0 x 0 AL FC. Faltas: AL EC 2 x 6 AL FC. Seleção da rodada: Renan (5,7), Mago (7,8), Caio (7,8), Wellington (9,1), Rato (8,5), Renne (8,1) e Bruninho (9,6).",
    "destaque": "Craque do jogo: Bruninho, com 3 gols e nota 9,6.",
    "eventos": [
     {
@@ -924,7 +924,7 @@
      "id": "mxdvh3o601hip",
      "tipo": "gol",
      "timeId": "al-fc",
-     "jogadorId": "renan-carioca",
+     "jogadorId": "renne-andre",
      "assistenciaId": "neto-brito",
      "minuto": 43
     },
@@ -1257,7 +1257,7 @@
    "ordem": 0,
    "titulo": "AL EC e AL FC empatam por 8 x 8 no Jogo 01 de dezembro",
    "imagem": "",
-   "texto": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro, na Arena Lobos. Série do mês: AL EC 0 x 0 AL FC.\n\nGols do AL EC: Wellington (3), Márcio, Mago, Chocolate, Ramiri e Rato. Assistências: Rato (2), Mago, Carlos e Ramiri.\nGols do AL FC: Bruninho (3), Renne, Caio, Garotinho, Marcelo e Renan. Assistências: Neto (2) e Caio.\n\nCraque do jogo: Bruninho, com nota 9,6.\n\nSeleção da rodada: Renan (6,7), Ramiri (7,8), Mago (7,8), Wellington (9,1), Rato (8,5), Caio (7,8) e Bruninho (9,6)."
+   "texto": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro, na Arena Lobos. Série do mês: AL EC 0 x 0 AL FC.\n\nGols do AL EC: Wellington (3), Márcio, Mago, Chocolate, Ramiri e Rato. Assistências: Rato (2), Mago, Carlos e Ramiri.\nGols do AL FC: Bruninho (3), Renne (2), Caio, Garotinho e Marcelo. Assistências: Neto (2) e Caio.\n\nCraque do jogo: Bruninho, com nota 9,6.\n\nSeleção da rodada: Renan (5,7), Mago (7,8), Caio (7,8), Wellington (9,1), Rato (8,5), Renne (8,1) e Bruninho (9,6)."
   },
   {
    "id": "novas-equipes-lobos",
