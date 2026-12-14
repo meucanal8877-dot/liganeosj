@@ -1,6 +1,6 @@
 {
- "versao": 22,
- "atualizadoEm": "2026-12-07T23:45:16.922Z",
+ "versao": 23,
+ "atualizadoEm": "2026-12-14T23:50:15.697Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -1172,6 +1172,111 @@
    "midia": [],
    "fonte": "Painel oficial da Liga Neo SJ • publicado em 07/12/2026",
    "destaqueJogadorId": "vinni-mago"
+  },
+  {
+   "id": "2026-12-jogo-02",
+   "titulo": "Jogo 02",
+   "rodada": 2,
+   "mes": "2026-12",
+   "data": "2026-12-14",
+   "hora": "19:15",
+   "local": "Arena Lobos",
+   "mandanteId": "al-ec",
+   "visitanteId": "al-fc",
+   "golsMandante": 5,
+   "golsVisitante": 5,
+   "vencedorId": "",
+   "situacao": "encerrado",
+   "resumo": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 5 x 5 no Jogo 02 de dezembro. Série do mês: AL EC 0 x 0 AL FC. Faltas: AL EC 5 x 5 AL FC. Seleção da rodada: Renan (6,6), Serjão (7,1), Mago (7,1), Ramiri (7,8), Gleysson (7,6), Caio (7,1) e Renne (8,1).",
+   "destaque": "Craque do jogo: Renne, com 2 gols e nota 8,1.",
+   "eventos": [
+    {
+     "id": "mxnu7soqglguw",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "caio-silva",
+     "assistenciaId": "sergio-alves",
+     "minuto": 5
+    },
+    {
+     "id": "mxnud9lq8i6u2",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "renne-andre",
+     "assistenciaId": "",
+     "minuto": 9
+    },
+    {
+     "id": "mxnuhez2lyeqh",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "sergio-leopoldino",
+     "assistenciaId": "",
+     "minuto": 13
+    },
+    {
+     "id": "mxnuqogkrebao",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "",
+     "minuto": 20
+    },
+    {
+     "id": "mxnuwhd6g1xl3",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "",
+     "minuto": 24
+    },
+    {
+     "id": "mxnvb6l7srbw8",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "",
+     "minuto": 31
+    },
+    {
+     "id": "mxnvfngi798l8",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "vinni-mago",
+     "assistenciaId": "ramiri",
+     "minuto": 34
+    },
+    {
+     "id": "mxnvpltgjgexh",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "daniel-freitas",
+     "assistenciaId": "",
+     "minuto": 42
+    },
+    {
+     "id": "mxnvxeh1j3d2f",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "renne-andre",
+     "assistenciaId": "",
+     "minuto": 48
+    },
+    {
+     "id": "mxnvyccfr9b3a",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "",
+     "assistenciaId": "eduardo-rato",
+     "minuto": 49,
+     "diarista": true,
+     "nomeDiarista": ""
+    }
+   ],
+   "incluidoNoTotalOficial": false,
+   "midia": [],
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 14/12/2026",
+   "destaqueJogadorId": "renne-andre"
   }
  ],
  "totais": [
@@ -1449,6 +1554,15 @@
   }
  ],
  "noticias": [
+  {
+   "id": "jogo-02-dezembro-2026",
+   "data": "2026-12-14",
+   "categoria": "Resultado",
+   "ordem": 0,
+   "titulo": "AL EC e AL FC empatam por 5 x 5 no Jogo 02 de dezembro",
+   "imagem": "",
+   "texto": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 5 x 5 no Jogo 02 de dezembro, na Arena Lobos. Série do mês: AL EC 0 x 0 AL FC.\n\nGols do AL EC: Serjão, Ramiri, Mago, Chocolate e Diarista. Assistências: Ramiri e Rato.\nGols do AL FC: Renne (2), Gleysson (2) e Caio. Assistências: Garotinho.\n\nCraque do jogo: Renne, com nota 8,1.\n\nSeleção da rodada: Renan (6,6), Serjão (7,1), Mago (7,1), Ramiri (7,8), Gleysson (7,6), Caio (7,1) e Renne (8,1)."
+  },
   {
    "id": "jogo-03-novembro-2026",
    "data": "2026-11-23",
