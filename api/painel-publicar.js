@@ -45,11 +45,23 @@ const gh = (caminho, tk, opt = {}) => fetch('https://api.github.com/repos/' + RE
   ...opt, headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'liganeosj-painel', ...(opt.headers || {}) }
 });
 
+// Data de validade da chave (o GitHub informa no cabeçalho das respostas, quando a chave tem validade)
+const validade = r => { const m = String(r.headers.get('github-authentication-token-expiration') || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|Z|[+-]\d{2}:?\d{2})?/); if (!m) return null; const z = !m[3] || m[3] === 'UTC' ? 'Z' : m[3].replace(/^([+-]\d{2})(\d{2})$/, '$1:$2'); const t = Date.parse(m[1] + 'T' + m[2] + z); return Number.isNaN(t) ? null : new Date(t).toISOString(); };
+
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return P.json(res, 405, { ok: false, erro: 'metodo' });
+  if (req.method !== 'POST' && req.method !== 'GET') return P.json(res, 405, { ok: false, erro: 'metodo' });
   if (!P.autorizado(req)) return P.json(res, 401, { ok: false, erro: 'sessao' });
   const tk = process.env.GITHUB_TOKEN;
   if (!tk) return P.json(res, 503, { ok: false, erro: 'sem_token' });
+  // GET = testar a conexão com o GitHub sem gravar nada
+  if (req.method === 'GET') {
+    try {
+      const r = await gh('?_=' + Date.now(), tk, { cache: 'no-store' });
+      if (!r.ok) return P.json(res, 502, { ok: false, erro: 'github_leitura', status: r.status, expira: validade(r) });
+      const repo = await r.json(), pm = repo.permissions || {};
+      return P.json(res, 200, { ok: true, repo: REPO, escrita: pm.push === true || pm.admin === true || pm.maintain === true ? true : (repo.permissions ? false : null), expira: validade(r) });
+    } catch (e) { return P.json(res, 500, { ok: false, erro: 'servidor', detalhe: String(e && e.message || e).slice(0, 200) }); }
+  }
   const corpo = await P.lerCorpo(req) || {};
   const pt = limparPartida(corpo.partida);
   if (!pt) return P.json(res, 400, { ok: false, erro: 'partida' });
@@ -59,7 +71,7 @@ module.exports = async (req, res) => {
   try {
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const r = await gh('/contents/' + ARQ + '?ref=' + encodeURIComponent(BRANCH), tk, { cache: 'no-store' });
-      if (!r.ok) return P.json(res, 502, { ok: false, erro: 'github_leitura', status: r.status });
+      if (!r.ok) return P.json(res, 502, { ok: false, erro: 'github_leitura', status: r.status, expira: validade(r) });
       const f = await r.json();
       const bruto = Buffer.from(f.content || '', 'base64').toString('utf8');
       const d = JSON.parse(bruto);
@@ -102,7 +114,7 @@ module.exports = async (req, res) => {
       const w = await gh('/contents/' + ARQ, tk, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, content: Buffer.from(novo, 'utf8').toString('base64'), sha: f.sha, branch: BRANCH }) });
       if (w.ok) { const wj = await w.json(); return P.json(res, 200, { ok: true, versao: d.versao, partidaId: salva.id, commit: ((wj.commit || {}).sha || '').slice(0, 7) }); }
       if (w.status === 409 || w.status === 422) continue; // outra gravação ao mesmo tempo: lê de novo e tenta outra vez
-      return P.json(res, 502, { ok: false, erro: 'github_escrita', status: w.status });
+      return P.json(res, 502, { ok: false, erro: 'github_escrita', status: w.status, expira: validade(w) });
     }
     return P.json(res, 409, { ok: false, erro: 'conflito' });
   } catch (e) {
