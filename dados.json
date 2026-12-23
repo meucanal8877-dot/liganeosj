@@ -1,6 +1,6 @@
 {
- "versao": 23,
- "atualizadoEm": "2026-12-14T23:50:15.697Z",
+ "versao": 24,
+ "atualizadoEm": "2026-12-23T01:59:19.481Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -1277,6 +1277,188 @@
    "midia": [],
    "fonte": "Painel oficial da Liga Neo SJ • publicado em 14/12/2026",
    "destaqueJogadorId": "renne-andre"
+  },
+  {
+   "id": "2026-12-jogo-03",
+   "titulo": "Jogo 03",
+   "rodada": 3,
+   "mes": "2026-12",
+   "data": "2026-12-21",
+   "hora": "19:15",
+   "local": "Arena Lobos",
+   "mandanteId": "al-ec",
+   "visitanteId": "al-fc",
+   "golsMandante": 13,
+   "golsVisitante": 6,
+   "vencedorId": "",
+   "situacao": "encerrado",
+   "resumo": "O Arena Lobos Esporte Clube venceu o Arena Lobos Futebol Clube por 13 x 6 no Jogo 03 de dezembro. Série do mês: AL EC 1 x 0 AL FC. Faltas: AL EC 0 x 3 AL FC. Seleção da rodada: Mateus Son (4,7), Wellington (7,5), Márcio (7,5), Rato (9,9), Mago (9,2), Neto (8,1) e Ramiri (10,0).",
+   "destaque": "Craque do jogo: Ramiri, com 3 gols, 2 assistências e nota 10,0.",
+   "eventos": [
+    {
+     "id": "mxxu55bdp2w6e",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "",
+     "assistenciaId": "",
+     "minuto": 1,
+     "contra": true
+    },
+    {
+     "id": "mxxu61dfd2e4r",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "eduardo-rato",
+     "assistenciaId": "",
+     "minuto": 2
+    },
+    {
+     "id": "mxxu7de5zu4tq",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "",
+     "minuto": 3
+    },
+    {
+     "id": "mxxubj4lrudub",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "vinni-mago",
+     "minuto": 6
+    },
+    {
+     "id": "mxxudj2w9g0hi",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "",
+     "assistenciaId": "",
+     "minuto": 8,
+     "diarista": true,
+     "nomeDiarista": ""
+    },
+    {
+     "id": "mxxuhaxk048bj",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "caio-silva",
+     "assistenciaId": "neto-brito",
+     "minuto": 11
+    },
+    {
+     "id": "mxxuoanexhwld",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "eduardo-rato",
+     "assistenciaId": "",
+     "minuto": 16
+    },
+    {
+     "id": "mxxv6mbtyj3zs",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "",
+     "assistenciaId": "",
+     "minuto": 31,
+     "diarista": true,
+     "nomeDiarista": ""
+    },
+    {
+     "id": "mxxvamu568vnt",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "sergio-alves",
+     "assistenciaId": "",
+     "minuto": 31
+    },
+    {
+     "id": "mxxvb1l3est02",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "vinni-mago",
+     "assistenciaId": "",
+     "minuto": 32
+    },
+    {
+     "id": "mxxvnh4vn8sng",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "",
+     "minuto": 39
+    },
+    {
+     "id": "mxxvok45z5pjh",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "carlos-henrique",
+     "assistenciaId": "ramiri",
+     "minuto": 40
+    },
+    {
+     "id": "mxxvue5pvxfyw",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "",
+     "assistenciaId": "ramiri",
+     "minuto": 45,
+     "diarista": true,
+     "nomeDiarista": ""
+    },
+    {
+     "id": "mxxvvj4k87c81",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "ramiri",
+     "assistenciaId": "",
+     "minuto": 45
+    },
+    {
+     "id": "mxxvyry7pp5ro",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "neto-brito",
+     "assistenciaId": "",
+     "minuto": 48
+    },
+    {
+     "id": "mxxw3zyzf9xsi",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "daniel-freitas",
+     "assistenciaId": "",
+     "minuto": 52
+    },
+    {
+     "id": "mxxw7dohv0l64",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "marcelo-cavalcanti",
+     "assistenciaId": "neto-brito",
+     "minuto": 55
+    },
+    {
+     "id": "mxxw8amgug7na",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "marcio-smith",
+     "assistenciaId": "eduardo-rato",
+     "minuto": 55
+    },
+    {
+     "id": "mxxwca8l1nsqz",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "vinni-mago",
+     "assistenciaId": "eduardo-rato",
+     "minuto": 59
+    }
+   ],
+   "incluidoNoTotalOficial": false,
+   "midia": [],
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 22/12/2026",
+   "destaqueJogadorId": "ramiri"
   }
  ],
  "totais": [
@@ -1554,6 +1736,15 @@
   }
  ],
  "noticias": [
+  {
+   "id": "jogo-03-dezembro-2026",
+   "data": "2026-12-21",
+   "categoria": "Resultado",
+   "ordem": 0,
+   "titulo": "AL EC vence o Jogo 03 de dezembro por 13 x 6",
+   "imagem": "escudo-al-ec.png",
+   "texto": "O Arena Lobos Esporte Clube venceu o Arena Lobos Futebol Clube por 13 x 6 no Jogo 03 de dezembro, na Arena Lobos. Série do mês: AL EC 1 x 0 AL FC.\n\nGols do AL EC: Ramiri (3), Rato (2), Diarista (2), Mago (2), Wellington, Carlos, Chocolate e Márcio. Assistências: Ramiri (2), Rato (2) e Mago.\nGols do AL FC: gol contra, Diarista, Caio, Garotinho, Neto e Marcelo. Assistências: Neto (2).\n\nCraque do jogo: Ramiri, com nota 10,0.\n\nSeleção da rodada: Mateus Son (4,7), Wellington (7,5), Márcio (7,5), Rato (9,9), Mago (9,2), Neto (8,1) e Ramiri (10,0)."
+  },
   {
    "id": "jogo-02-dezembro-2026",
    "data": "2026-12-14",
