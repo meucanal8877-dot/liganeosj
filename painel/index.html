@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Painel Neo SJ">
 <title>Painel Liga Neo SJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&display=swap">
 <link rel="manifest" href="/painel/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/painel/icon-192.png">
 <link rel="apple-touch-icon" href="/painel/apple-touch-icon.png">
@@ -307,6 +309,41 @@ body.mcfora .livebar{transform:none;opacity:1;pointer-events:auto}
 @media(min-width:900px){.livebar{max-width:1100px;margin:0 auto}}
 .ev{transition:transform .2s ease}
 .telao .extra{font-size:clamp(1rem,4vw,1.6rem)}
+
+/* ===== Visual 2026-12: tipografia esportiva, profundidade e cores dos times ===== */
+:root{--disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--card:#0f182c;--card2:#152039}
+body{background:radial-gradient(120% 60% at 0% -10%,rgba(47,109,255,.16),transparent 55%),radial-gradient(120% 60% at 100% -10%,rgba(229,48,63,.13),transparent 55%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:var(--disp);font-style:italic;font-weight:800;letter-spacing:.01em}
+h1{font-size:2.05rem;line-height:1}h2{font-size:1.45rem;line-height:1.05}h3{font-size:1.12rem}
+.eyebrow{letter-spacing:.18em}
+.top{background:linear-gradient(180deg,rgba(9,15,32,.96),rgba(7,11,22,.9));border-bottom:0}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--gold) 50%,var(--red))}
+.top b{font-family:var(--disp);font-style:italic;font-weight:800;font-size:1.28rem;letter-spacing:.02em}
+.top img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.card{background:linear-gradient(180deg,#111c33,#0c1426);border-color:#22304f}
+.kpi{background:linear-gradient(160deg,#18264a,#111a31);position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(245,179,1,.18),transparent 70%)}
+.kpi b,.score .pl,.rk .v,.series .w,.foul b,.clock,.telao .big,.telao .sc .pl,.coinres b{font-family:var(--disp);font-style:italic;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi b{font-size:2.1rem;color:#fff}
+.score .pl{font-size:3.2rem;gap:12px}.score .pl em{font-family:system-ui,sans-serif;font-style:normal;color:var(--gold);font-size:1.3rem}
+.score .tm b{font-family:var(--disp);font-style:italic;font-size:1.05rem;letter-spacing:.02em}
+.mcard{background:linear-gradient(90deg,rgba(47,109,255,.16),rgba(21,32,57,0) 38%,rgba(21,32,57,0) 62%,rgba(229,48,63,.16)),var(--card2)}
+.mcard .score .pl{font-size:2.4rem}
+.rk .v{font-size:1.9rem}.rk b,.prow b,.dp .t,.pc b,.pk b{font-family:var(--disp);font-style:italic;font-weight:800;font-size:1.02rem;letter-spacing:.02em}
+.rk .pos{font-family:var(--disp);font-style:italic;font-size:1.05rem}
+.btn{font-family:var(--disp);font-weight:700;font-size:1rem;letter-spacing:.05em}.btn.sm{font-size:.86rem}
+.bigbtn{font-family:var(--disp);font-style:italic;font-weight:800;font-size:1.35rem}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.nav{background:rgba(8,12,24,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav a{position:relative}
+.nav a.on{background:linear-gradient(180deg,rgba(245,179,1,.16),rgba(245,179,1,.04));color:#fff;box-shadow:none}
+.nav a.on svg{color:var(--gold)}
+.nav a.on:before{content:"";position:absolute;top:-7px;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
+.ev{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 14%,transparent),transparent 55%),var(--card2)}
+.dcol{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 12%,transparent),transparent 40%),var(--card)}
+.turn{font-family:var(--disp);font-style:italic;font-size:1.15rem}
+.champ{font-family:var(--disp);font-style:italic;font-size:1.15rem}
+.sheet h2{font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -493,25 +530,25 @@ function placar(p) {
 const faltas = (p, tid) => p.eventos.filter(e => e.tipo === 'falta' && e.timeId === tid).length;
 const partidasDoMes = id => S.partidas.filter(p => p.mes === id).sort((a, b) => (a.numero - b.numero) || (a.data + a.hora).localeCompare(b.data + b.hora));
 const ordPart = (a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || '')) || (a.numero - b.numero);
-function estatisticas(mes) {
+function estatisticas(mes, ate) {
   const st = {};
   const add = (id, k) => { if (!id || !jog(id)) return; st[id] = st[id] || { g: 0, a: 0 }; st[id][k]++; };
   S.baseline.filter(b => !mes || b.mes === mes).forEach(b => { if (!jog(b.jogadorId)) return; st[b.jogadorId] = st[b.jogadorId] || { g: 0, a: 0 }; st[b.jogadorId].g += b.gols; st[b.jogadorId].a += b.assistencias; });
-  S.partidas.filter(p => (!mes || p.mes === mes) && p.status !== 'agendada').forEach(p => p.eventos.forEach(e => {
+  S.partidas.filter(p => (!mes || p.mes === mes) && p.status !== 'agendada' && (!ate || !p.numero || p.numero <= ate)).forEach(p => p.eventos.forEach(e => {
     if (e.tipo === 'gol') { if (!e.diarista && !e.golContra) add(e.autorId, 'g'); if (!e.assistDiarista) add(e.assistId, 'a'); }
     else if (e.tipo === 'assistencia') { if (!e.diarista) add(e.autorId, 'a'); }
   }));
   return st;
 }
-function ranking(mes, k) {
-  const st = estatisticas(mes);
+function ranking(mes, k, ate) {
+  const st = estatisticas(mes, ate);
   const lin = Object.entries(st).filter(([id, v]) => (k === 'ga' ? v.g + v.a : v[k]) > 0 && jog(id) && !jog(id).excluido).map(([id, v]) => ({ id, v: k === 'ga' ? v.g + v.a : v[k] })).sort((a, b) => b.v - a.v || nomeJ(a.id).localeCompare(nomeJ(b.id), 'pt-BR'));
   let pos = 0, last = null; lin.forEach((r, i) => { if (r.v !== last) { pos = i + 1; last = r.v; } r.pos = pos; r.tie = lin.filter(x => x.v === r.v).length > 1; });
   return lin;
 }
-function serie(mesId) {
+function serie(mesId, ate) {
   const m = getMes(mesId); const tA = m ? m.draft.A : (S.times[0] || {}).id, tB = m ? m.draft.B : (S.times[1] || {}).id;
-  const ps = partidasDoMes(mesId).filter(p => p.status === 'encerrada');
+  const ps = partidasDoMes(mesId).filter(p => p.status === 'encerrada' && (!ate || !p.numero || p.numero <= ate));
   let vA = 0, vB = 0, sA = 0, sB = 0, emp = 0;
   ps.forEach(p => { const pl = placar(p); const gA = p.timeA === tA ? pl.A : pl.B, gB = p.timeA === tA ? pl.B : pl.A; sA += gA; sB += gB; if (gA > gB) vA++; else if (gB > gA) vB++; else emp++; });
   let campeao = '', criterio = '';
@@ -1158,6 +1195,7 @@ function pgAjustes() {
     ${UI.installEvt ? `<button class="btn pri" data-a="instalar">${ic('phone')} Instalar app</button>` : `<p class="small">${ios ? 'No iPhone: abra no Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.' : 'No Android (Chrome): toque no menu ⋮ e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</p>`}</div>
   <div class="sec card" style="display:grid;gap:8px"><h2>Backup</h2><p class="small muted">Baixe uma cópia completa dos dados ou restaure uma cópia salva.</p>
     <div class="row"><button class="btn sm" data-a="exportar">${ic('down')} Baixar backup</button><label class="btn sm">Restaurar backup<input type="file" accept="application/json,.json" hidden data-in="importar"></label></div></div>
+  <div class="sec card" style="display:grid;gap:8px"><h2>Publicação no site</h2><p class="small muted">Confere se o painel consegue publicar os jogos no site oficial (chave do GitHub na Vercel) e mostra quando a chave vence.</p><div class="row"><button class="btn sm" data-a="testar-github">Testar conexão</button></div></div>
   <div class="sec card" style="display:grid;gap:8px"><h2>Dados do site</h2><p class="small muted">Traz do site oficial os jogadores e fotos que ainda não estão no painel. Nada que já está no painel é apagado.</p><button class="btn sm" data-a="sinc-site">Buscar novidades do site</button></div>`;
 }
 async function verVersoes() {
@@ -1208,7 +1246,7 @@ function dadosParaSite(p) {
   });
   const golsDe = t => p.eventos.filter(e => e.tipo === 'gol' && e.timeId === t).map(e => e.golContra ? 'gol contra' : e.diarista ? 'Diarista' + (e.nomeDiarista ? ' ' + e.nomeDiarista : '') : nomeJ(e.autorId));
   const astDe = t => p.eventos.flatMap(e => e.tipo === 'gol' && e.timeId === t && e.assistId && !e.assistDiarista ? [nomeJ(e.assistId)] : e.tipo === 'assistencia' && e.timeId === t && e.autorId && !e.diarista ? [nomeJ(e.autorId)] : []);
-  const sr = serie(p.mes), sel = selecaoRodada(p), c = sel && sel.craque;
+  const sr = serie(p.mes, p.numero), sel = selecaoRodada(p), c = sel && sel.craque;
   const venc = pl.A > pl.B ? A : pl.B > pl.A ? B : null, perd = venc === A ? B : venc === B ? A : null, mx = Math.max(pl.A, pl.B), mn = Math.min(pl.A, pl.B);
   const serieTxt = `${time(sr.tA).sigla} ${sr.vA} x ${sr.vB} ${time(sr.tB).sigla}`;
   const selTxt = sel ? juntar([sel.gk, ...sel.back, ...sel.mid, sel.atk].filter(Boolean).map(r => `${nomeJ(r.id)} (${ntFmt(r.n)})`)) : '';
@@ -1245,10 +1283,47 @@ function publicarSite(p) {
       let r; try { r = await api('painel-publicar', { method: 'POST', body: JSON.stringify(d) }); } catch (e) { r = { status: 0, j: {} }; }
       fecharModal();
       if (r.status === 200 && r.j.ok) { p.publicadoSite = { em: Date.now(), versao: r.j.versao }; commit(); render(); toast('Publicado! O site atualiza em cerca de 1 minuto.'); return; }
-      const msg = { sem_token: 'Falta configurar a chave do GitHub (GITHUB_TOKEN) na Vercel.', sessao: 'Sessão expirada. Entre de novo no painel.', github_leitura: 'O GitHub recusou a leitura. Confira a chave GITHUB_TOKEN na Vercel.', github_escrita: 'O GitHub recusou a gravação. A chave precisa da permissão “Contents: Read and write”.', times: 'Os times deste jogo não existem no site.', conflito: 'O site estava sendo atualizado ao mesmo tempo. Tente de novo.' }[r.j.erro];
+      if (['sem_token', 'github_leitura', 'github_escrita'].includes(r.j.erro)) { avisoGithub(r.j); return; }
+      const msg = { sessao: 'Sessão expirada. Entre de novo no painel.', times: 'Os times deste jogo não existem no site.', conflito: 'O site estava sendo atualizado ao mesmo tempo. Tente de novo.', partida: 'Confira o número e o mês do jogo antes de publicar.' }[r.j.erro];
       toast(msg || (r.status ? 'Não foi possível publicar no site (erro ' + r.status + ').' : 'Sem conexão. Tente de novo quando tiver internet.'), true);
     }
   });
+}
+
+/* ---------- Conexão com o GitHub (chave GITHUB_TOKEN da Vercel) ---------- */
+function motivoGithub(j) {
+  const st = j.status, venceu = j.expira && Date.parse(j.expira) < Date.now();
+  if (j.erro === 'sem_token') return 'A chave do GitHub (GITHUB_TOKEN) não está configurada na Vercel.';
+  if (venceu || st === 401) return 'A chave do GitHub venceu ou foi apagada' + (j.expira ? ` (validade: ${new Date(j.expira).toLocaleDateString('pt-BR')})` : '') + '. É só gerar uma chave nova e trocar na Vercel.';
+  if (st === 404) return 'A chave do GitHub não tem acesso ao repositório do site (liganeosj).';
+  if (j.erro === 'github_escrita' || st === 403) return 'A chave do GitHub não tem permissão de gravar. Ela precisa de “Contents: Read and write”.';
+  return 'O GitHub recusou a conexão' + (st ? ` (erro ${st})` : '') + '.';
+}
+function avisoGithub(j) {
+  modal(`<h2>Site desconectado do GitHub</h2><div class="banner e">${ic('gear')}<span>${esc(motivoGithub(j))}</span></div>
+    <p class="small"><b>Como resolver (5 minutos):</b></p>
+    <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li>No GitHub, abra <b>Settings → Developer settings → Fine-grained tokens</b> e toque em <b>Generate new token</b>.</li>
+      <li>Validade: escolha a maior possível. Em <b>Repository access</b>, marque só o repositório <b>liganeosj</b>.</li>
+      <li>Em <b>Permissions → Contents</b>, escolha <b>Read and write</b>. Gere e copie a chave.</li>
+      <li>Na Vercel, abra o projeto <b>liganeosj → Settings → Environment Variables</b>, edite <b>GITHUB_TOKEN</b> e cole a chave nova.</li>
+      <li>Em <b>Deployments</b>, toque nos três pontinhos do último e em <b>Redeploy</b>. Depois use “Testar conexão” em Ajustes.</li>
+    </ol>
+    <div class="row" style="justify-content:flex-end"><a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abrir GitHub</a><a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">Abrir Vercel</a><button class="btn pri" data-a="fechar">Entendi</button></div>`, {});
+}
+async function testarGithub(b) {
+  if (b) { b.disabled = true; b.textContent = 'Testando…'; }
+  let r; try { r = await api('painel-publicar'); } catch (e) { r = { status: 0, j: {} }; }
+  if (b) { b.disabled = false; b.textContent = 'Testar conexão'; }
+  if (r.status === 200 && r.j.ok) {
+    const dias = r.j.expira ? Math.ceil((Date.parse(r.j.expira) - Date.now()) / 864e5) : null;
+    if (r.j.escrita === false) { avisoGithub({ erro: 'github_escrita', status: 403 }); return; }
+    toast('Conexão com o site OK.' + (dias != null ? ` A chave vence em ${dias} dia(s) (${new Date(r.j.expira).toLocaleDateString('pt-BR')}).` : ''), dias != null && dias <= 7);
+    return;
+  }
+  if (r.status === 401 && r.j.erro === 'sessao') { toast('Sessão expirada. Entre de novo no painel.', true); return; }
+  if (r.j.erro) { avisoGithub(r.j); return; }
+  toast(r.status ? 'Não foi possível testar (erro ' + r.status + ').' : 'Sem conexão com a internet.', true);
 }
 
 /* ---------- Compartilhar ---------- */
@@ -1257,7 +1332,7 @@ function relatorio(p) {
   const corA = ladoDoTime(m, p.timeA) === 'B' ? '🔴' : '🔵', corB = ladoDoTime(m, p.timeB) === 'A' ? '🔵' : '🔴';
   const quem = (id, dia, nome) => dia ? 'Diarista' + (nome ? ' ' + nome : '') : nomeJ(id);
   const bloco = t => { const g = p.eventos.filter(e => e.tipo === 'gol' && e.timeId === t); if (!g.length) return ''; const c = {}, a = {}; g.forEach(e => { const n = e.golContra ? 'Gol contra' : quem(e.autorId, e.diarista, e.nomeDiarista); c[n] = (c[n] || 0) + 1; if (e.assistId || e.assistDiarista) { const k = quem(e.assistId, e.assistDiarista, e.assistNome); a[k] = (a[k] || 0) + 1; } }); return `\n${time(t).sigla}\n⚽ ${Object.entries(c).map(([n, q]) => n + (q > 1 ? ` (${q})` : '')).join(', ')}${Object.keys(a).length ? `\n🅰️ ${Object.entries(a).map(([n, q]) => n + (q > 1 ? ` (${q})` : '')).join(', ')}` : ''}`; };
-  const sr = serie(p.mes), rg = ranking(p.mes, 'g').slice(0, 3), ra = ranking(p.mes, 'a').slice(0, 3);
+  const sr = serie(p.mes, p.numero), rg = ranking(p.mes, 'g', p.numero).slice(0, 3), ra = ranking(p.mes, 'a', p.numero).slice(0, 3);
   let t = `🏆 LIGA NEO SJ • Jogo ${String(p.numero).padStart(2, '0')} (${mesLabel(p.mes)})\n${p.data ? fmtData(p.data) : ''}${p.local ? ' • ' + p.local : ''}\n\n${corA} ${A.nome} ${pl.A} x ${pl.B} ${B.nome} ${corB}\n${bloco(p.timeA)}${bloco(p.timeB)}`;
   t += `\n\n🟨 Faltas: ${A.sigla} ${faltas(p, p.timeA)} x ${faltas(p, p.timeB)} ${B.sigla}`;
   if (p.saida) t += `\n🪙 Saída de bola (moeda): ${time(p.saida === 'A' ? p.timeA : p.timeB).nome}`;
@@ -1277,32 +1352,138 @@ async function arte(p, W, H) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const pl = placar(p), A = time(p.timeA), B = time(p.timeB), m = getMes(p.mes);
   const cA = ladoDoTime(m, p.timeA) === 'B' ? '#e5303f' : '#2f6dff', cB = ladoDoTime(m, p.timeB) === 'A' ? '#2f6dff' : '#e5303f';
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1430'); g.addColorStop(1, '#05070f'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const gA = x.createRadialGradient(0, H * .35, 10, 0, H * .35, W * .8); gA.addColorStop(0, cA + '88'); gA.addColorStop(1, cA + '00'); x.fillStyle = gA; x.fillRect(0, 0, W, H);
-  const gB = x.createRadialGradient(W, H * .35, 10, W, H * .35, W * .8); gB.addColorStop(0, cB + '88'); gB.addColorStop(1, cB + '00'); x.fillStyle = gB; x.fillRect(0, 0, W, H);
+  const u = W / 1080, fmt = H / W > 1.6 ? 'story' : H / W > 1.15 ? 'feed' : 'quad', M = 64 * u;
+  const BC = '"Barlow Condensed","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif', UIF = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  try { await Promise.race([Promise.all(['italic 800 80px', 'italic 900 80px', '700 40px', '600 40px'].map(f => document.fonts.load(f + ' "Barlow Condensed"'))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   const [logo, eA, eB] = await Promise.all([carregarImg('/logo-liga.png'), carregarImg(A.escudo), carregarImg(B.escudo)]);
-  const vert = H > W, u = W / 1080; let y = vert ? 170 * u : 60 * u;
-  const txt = (t, xx, yy, sz, cor = '#fff', al = 'center', peso = 900) => { x.font = `${peso} ${sz * u}px system-ui,-apple-system,Segoe UI,Roboto,Arial`; x.fillStyle = cor; x.textAlign = al; x.fillText(t, xx, yy); };
-  if (logo) { const lh = (vert ? 250 : 130) * u, lw = lh * logo.width / logo.height; x.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 50 * u; }
-  txt('LIGA NEO SJ', W / 2, y, vert ? 56 : 44, '#f5b301', 'center', 900); y += (vert ? 68 : 54) * u;
-  txt(`JOGO ${String(p.numero).padStart(2, '0')} • ${mesLabel(p.mes).toUpperCase()}`, W / 2, y, vert ? 40 : 34, '#c9d4ff', 'center', 800); y += (vert ? 110 : 50) * u;
-  const cs = (vert ? 230 : 180) * u, chMax = cs * 1.15, cx1 = W * (vert ? .17 : .18), cx2 = W - cx1;
-  const desenha = (im, cx) => { if (!im) return; let w = cs, h = cs * im.height / im.width; if (h > chMax) { h = chMax; w = h * im.width / im.height; } x.drawImage(im, cx - w / 2, y + (chMax - h) / 2, w, h); };
-  desenha(eA, cx1); desenha(eB, cx2);
-  txt(`${pl.A} x ${pl.B}`, W / 2, y + chMax * .68, vert ? 180 : 140, '#fff');
-  y += chMax + 60 * u;
-  txt(A.sigla || A.nome, cx1, y, vert ? 50 : 40, '#fff'); txt(B.sigla || B.nome, cx2, y, vert ? 50 : 40, '#fff'); y += (vert ? 120 : 64) * u;
-  const nomes = t => { const gs = p.eventos.filter(e => e.tipo === 'gol' && e.timeId === t); const cc = {}; gs.forEach(e => { const n = e.golContra ? 'Gol contra' : e.diarista ? 'Diarista' : nomeJ(e.autorId); cc[n] = (cc[n] || 0) + 1; }); return Object.entries(cc).map(([n, q]) => n.toUpperCase() + (q > 1 ? ` (${q})` : '')); };
-  const la = nomes(p.timeA), lb = nomes(p.timeB), lin = Math.max(la.length, lb.length);
-  const fs = vert ? 40 : 32, lh2 = (vert ? 56 : 44) * u;
-  if (lin) { txt('⚽ GOLS', W / 2, y, vert ? 44 : 34, '#f5b301', 'center', 900); y += (vert ? 66 : 54) * u; for (let i = 0; i < Math.min(lin, vert ? 8 : 5); i++) { if (la[i]) txt(la[i], W * .25, y, fs, '#fff', 'center', 800); if (lb[i]) txt(lb[i], W * .75, y, fs, '#fff', 'center', 800); y += lh2; } y += (vert ? 70 : 30) * u; }
-  if (vert) {
-    const rg = ranking(p.mes, 'g').slice(0, 3), ra = ranking(p.mes, 'a').slice(0, 3);
-    y = Math.max(y, H - 560 * u);
-    const bx = (tit, rr, xx) => { let yy = y; txt(tit, xx, yy, 36, '#f5b301', 'center', 900); yy += 62 * u; rr.forEach(r => { txt(`${r.pos}º ${nomeJ(r.id).toUpperCase()} • ${r.v}`, xx, yy, 34, '#fff', 'center', 800); yy += 54 * u; }); };
-    if (rg.length || ra.length) { x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(50 * u, y - 70 * u, W - 100 * u, 330 * u); bx('ARTILHARIA DO MÊS', rg, W * .28); bx('ASSISTÊNCIAS', ra, W * .72); }
+  const fonte = (sz, peso = 800, it = true, fam = BC) => `${it ? 'italic ' : ''}${peso} ${Math.round(sz)}px ${fam}`;
+  // escreve um texto; se passar da largura máxima, diminui a letra até caber (sem cortar)
+  const T = (t, xx, yy, sz, cor = '#fff', o = {}) => {
+    const { al = 'center', peso = 800, it = true, fam = BC, max = 0, ls = 0, base = 'alphabetic', a = 1 } = o;
+    t = String(t); let s = sz; x.font = fonte(s, peso, it, fam);
+    if ('letterSpacing' in x) x.letterSpacing = ls ? (ls * s / sz) * u + 'px' : '0px';
+    if (max) { let w = x.measureText(t).width; while (w > max && s > sz * .45) { s *= .94; x.font = fonte(s, peso, it, fam); if ('letterSpacing' in x) x.letterSpacing = ls ? (ls * s / sz) * u + 'px' : '0px'; w = x.measureText(t).width; } }
+    x.save(); x.globalAlpha = a; x.fillStyle = cor; x.textAlign = al; x.textBaseline = base; x.fillText(t, xx, yy); x.restore();
+    if ('letterSpacing' in x) x.letterSpacing = '0px';
+    return s;
+  };
+  const rr = (xx, yy, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(xx, yy, w, h, r); else x.rect(xx, yy, w, h); };
+  const pill = (t, cx, cy, sz, bg, fg, o = {}) => { x.font = fonte(sz, o.peso || 800, o.it !== false); const w = x.measureText(t).width + sz * 1.3, h = sz * 1.55; rr(cx - w / 2, cy - h / 2, w, h, h / 2); x.fillStyle = bg; x.fill(); if (o.borda) { x.lineWidth = 2 * u; x.strokeStyle = o.borda; x.stroke(); } T(t, cx, cy + sz * .36, sz, fg, { peso: o.peso || 800, it: o.it !== false }); return w; };
+
+  /* ---------- fundo ---------- */
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1430'); g.addColorStop(.55, '#060b19'); g.addColorStop(1, '#03050b'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const faixa = (cor, esq) => { x.save(); x.beginPath(); if (esq) { x.moveTo(0, 0); x.lineTo(W * .62, 0); x.lineTo(W * .38, H); x.lineTo(0, H); } else { x.moveTo(W, 0); x.lineTo(W * .62, 0); x.lineTo(W * .38, H); x.lineTo(W, H); } x.closePath(); x.clip(); const gg = x.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, cor + '55'); gg.addColorStop(.45, cor + '22'); gg.addColorStop(1, cor + '00'); x.fillStyle = gg; x.fillRect(0, 0, W, H); x.restore(); };
+  faixa(cA, true); faixa(cB, false);
+  x.save(); x.strokeStyle = 'rgba(255,255,255,.035)'; x.lineWidth = 2 * u; for (let k = -H; k < W + H; k += 26 * u) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k - H * .58, H); x.stroke(); } x.restore();
+  x.save(); x.strokeStyle = 'rgba(245,179,1,.9)'; x.lineWidth = 3 * u; x.beginPath(); x.moveTo(W * .62, 0); x.lineTo(W * .38, H); x.globalAlpha = .18; x.stroke(); x.restore();
+  const vg = x.createRadialGradient(W / 2, H * .42, W * .2, W / 2, H * .5, Math.max(W, H) * .8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#f5b301'; x.fillRect(0, 0, W, 8 * u); x.fillRect(0, H - 8 * u, W, 8 * u);
+
+  /* ---------- cabeçalho ---------- */
+  const NN = String(p.numero || '').padStart(2, '0'), quando = [p.data ? fmtData(p.data) : '', p.hora || '', p.local || S.config.local || ''].filter(Boolean).join('  •  ');
+  let y;
+  if (fmt === 'story') {
+    y = 70 * u;
+    if (logo) { const lh = 150 * u, lw = lh * logo.width / logo.height; x.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 62 * u; } else y += 60 * u;
+    T('LIGA NEO SJ', W / 2, y, 66, '#f5b301', { peso: 900, ls: 2 }); y += 58 * u;
+    pill(`JOGO ${NN}  •  ${mesLabel(p.mes).toUpperCase()}`, W / 2, y, 32, 'rgba(255,255,255,.1)', '#fff', { borda: 'rgba(255,255,255,.18)' }); y += 60 * u;
+    if (quando) T(quando.toUpperCase(), W / 2, y, 27, '#aab6d8', { peso: 600, it: false, fam: UIF, max: W - 2 * M }); y += 54 * u;
+  } else {
+    y = 58 * u; const lh = (fmt === 'feed' ? 112 : 96) * u;
+    if (logo) { const lw = lh * logo.width / logo.height; x.drawImage(logo, M, y, lw, lh); }
+    const tx = M + lh * .9 + 26 * u;
+    T('LIGA NEO SJ', tx, y + lh * .46, fmt === 'feed' ? 54 : 48, '#f5b301', { al: 'left', peso: 900, ls: 1.5 });
+    T(`JOGO ${NN}  •  ${mesLabel(p.mes).toUpperCase()}`, tx, y + lh * .86, fmt === 'feed' ? 32 : 29, '#fff', { al: 'left', peso: 700, max: W - tx - M - 230 * u });
+    const fw = 210 * u; rr(W - M - fw, y + lh * .5 - 27 * u, fw, 54 * u, 27 * u); x.fillStyle = 'rgba(255,255,255,.1)'; x.fill(); x.lineWidth = 2 * u; x.strokeStyle = 'rgba(255,255,255,.18)'; x.stroke();
+    T('FIM DE JOGO', W - M - fw / 2, y + lh * .5 + 11 * u, 28, '#fff', { peso: 800 });
+    y += lh + (fmt === 'feed' ? 52 : 34) * u;
   }
-  txt('@liganeosj', W / 2, H - (vert ? 90 : 50) * u, 34, '#c9d4ff', 'center', 800);
+
+  /* ---------- placar ---------- */
+  const cs = (fmt === 'story' ? 236 : fmt === 'feed' ? 210 : 170) * u, chMax = cs * 1.12, cx1 = W * .19, cx2 = W - cx1;
+  const brilho = (cx, cor) => { const gg = x.createRadialGradient(cx, y + chMax / 2, 4, cx, y + chMax / 2, cs * .9); gg.addColorStop(0, cor + '66'); gg.addColorStop(1, cor + '00'); x.fillStyle = gg; x.fillRect(cx - cs, y - cs * .4, cs * 2, chMax + cs * .8); };
+  brilho(cx1, cA); brilho(cx2, cB);
+  const desenha = (im, cx, t) => {
+    if (!im) { x.beginPath(); x.arc(cx, y + chMax / 2, cs * .42, 0, 7); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); T(t.sigla || '?', cx, y + chMax / 2 + cs * .12, cs * .3, '#fff', { peso: 900 }); return; }
+    let w = cs, h = cs * im.height / im.width; if (h > chMax) { h = chMax; w = h * im.width / im.height; }
+    x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 30 * u; x.shadowOffsetY = 10 * u; x.drawImage(im, cx - w / 2, y + (chMax - h) / 2, w, h); x.restore();
+  };
+  desenha(eA, cx1, A); desenha(eB, cx2, B);
+  const venc = pl.A > pl.B ? 'A' : pl.B > pl.A ? 'B' : '', psz = fmt === 'story' ? 200 : fmt === 'feed' ? 176 : 150, py = y + chMax * .5 + psz * .36;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24 * u;
+  T(String(pl.A), W / 2 - 48 * u, py, psz, venc === 'B' ? 'rgba(255,255,255,.62)' : '#fff', { al: 'right', peso: 900 });
+  T(String(pl.B), W / 2 + 48 * u, py, psz, venc === 'A' ? 'rgba(255,255,255,.62)' : '#fff', { al: 'left', peso: 900 });
+  x.restore();
+  T('×', W / 2, py - psz * .2, psz * .34, '#f5b301', { peso: 900, it: false });
+  y += chMax + (fmt === 'story' ? 58 : 46) * u;
+  const nm = (t, cx) => { T(t.sigla || t.nome, cx, y, fmt === 'quad' ? 42 : 50, '#fff', { peso: 900, max: W * .34 }); if (fmt !== 'quad' && t.nome && t.nome !== t.sigla) T(t.nome.toUpperCase(), cx, y + 36 * u, 21, '#aab6d8', { peso: 700, it: false, fam: UIF, max: W * .34 }); };
+  nm(A, cx1); nm(B, cx2);
+  if (fmt === 'story') pill('FIM DE JOGO', W / 2, y - 14 * u, 28, 'rgba(255,255,255,.1)', '#fff', { borda: 'rgba(255,255,255,.18)' });
+  y += (fmt === 'quad' ? 30 : 68) * u;
+  const vt = venc === 'A' ? A : venc === 'B' ? B : null;
+  pill(vt ? `VITÓRIA DO ${(vt.sigla || vt.nome).toUpperCase()}` : 'EMPATE', W / 2, y + 22 * u, fmt === 'quad' ? 30 : 34, '#f5b301', '#0a1020', { peso: 900 });
+  y += (fmt === 'quad' ? 76 : 96) * u;
+
+  /* ---------- gols, série e ranking (tudo que vier depois do placar) ---------- */
+  const rodapeY = H - (fmt === 'story' ? 70 : 44) * u, base = rodapeY - (fmt === 'story' ? 64 : 50) * u, topo = y;
+  const ate = p.numero || 0, rg = ranking(p.mes, 'g', ate).slice(0, 3), ra = ranking(p.mes, 'a', ate).slice(0, 3), sr = serie(p.mes, ate);
+  const temSerie = fmt !== 'quad', hSerie = 64 * u, hMes = 300 * u, G = (fmt === 'story' ? 34 : 24) * u;
+  let temMes = fmt === 'story' && !!(rg.length || ra.length);
+  const quem = (id, dia, nome) => dia ? 'Diarista' + (nome ? ' ' + nome : '') : nomeJ(id);
+  const lista = t => { const cc = {}, aa = {}; p.eventos.filter(e => e.tipo === 'gol' && e.timeId === t).forEach(e => { const n = e.golContra ? 'Gol contra' : quem(e.autorId, e.diarista, e.nomeDiarista); cc[n] = (cc[n] || 0) + 1; if (e.assistId || e.assistDiarista) { const k = quem(e.assistId, e.assistDiarista, e.assistNome); aa[k] = (aa[k] || 0) + 1; } });
+    p.eventos.filter(e => e.tipo === 'assistencia' && e.timeId === t && (e.autorId || e.diarista)).forEach(e => { const k = quem(e.autorId, e.diarista, e.nomeDiarista); aa[k] = (aa[k] || 0) + 1; });
+    const ord = o => Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')); return { g: ord(cc), a: ord(aa), n: Object.values(cc).reduce((s, q) => s + q, 0) }; };
+  const LA = lista(p.timeA), LB = lista(p.timeB);
+  // garante que a soma dos nomes bate com o placar (gols lançados só no placar manual aparecem como "a confirmar")
+  [[LA, pl.A], [LB, pl.B]].forEach(([L, n]) => { if (n > L.n) { L.g.push(['Autor a confirmar', n - L.n]); L.n = n; } });
+  const gap = 28 * u, colW = (W - 2 * M - gap) / 2;
+  const fsA = fs => fs * .6;
+  const linhasAst = (L, fs) => { if (!L.a.length) return []; x.font = fonte(fsA(fs) * u, 600, false, UIF); const pal = L.a.map(([n, q]) => n + (q > 1 ? ` (${q})` : '')); const out = []; let cur = 'Assist.: '; pal.forEach((w, i) => { const s2 = w + (i < pal.length - 1 ? ', ' : ''); if (x.measureText(cur + s2).width > colW - 36 * u && cur.trim() !== 'Assist.:') { out.push(cur.trim()); cur = s2; } else cur += s2; }); out.push(cur.trim()); return out; };
+  const altCol = (L, fs, sub) => { const n = Math.max(1, Math.ceil(L.g.length / sub)); return 62 * u + n * fs * 1.32 * u + (L.a.length ? 14 * u + linhasAst(L, fs).length * fsA(fs) * 1.38 * u : 0) + 16 * u; };
+  const dispo = () => base - topo - (temSerie ? hSerie + G : 0) - (temMes ? hMes + G : 0);
+  const escolhe = (minFs, duas) => { const fMax = fmt === 'story' ? 48 : fmt === 'feed' ? 40 : 34, f2 = fmt === 'story' ? 36 : 32, alt = dispo();
+    for (let fs = fMax; fs >= minFs; fs--) { const s1 = L => altCol(L, fs, 1) <= alt ? 1 : (duas && fs <= f2 && altCol(L, fs, 2) <= alt ? 2 : 0), sA = s1(LA), sB = s1(LB); if (sA && sB) return { fs, sA, sB }; }
+    return null; };
+  // ordem de preferência: uma coluna por time; se não couber, duas; no Story, o ranking do mês sai antes de a letra ficar pequena
+  const minimo = fmt === 'story' ? 32 : 26;
+  let lay = escolhe(minimo, false) || (temMes ? null : escolhe(14, true));
+  if (!lay && temMes) { temMes = false; lay = escolhe(minimo, false) || escolhe(14, true); }
+  if (!lay) lay = { fs: 14, sA: 2, sB: 2 };
+  const { fs } = lay, hCol = Math.max(altCol(LA, fs, lay.sA), altCol(LB, fs, lay.sB));
+  const blocos = 1 + (temSerie ? 1 : 0) + (temMes ? 1 : 0), sobra = Math.max(0, dispo() - hCol), extra = Math.min(sobra / (blocos + 1), (fmt === 'story' ? 70 : 40) * u);
+  let yb = topo + extra;
+  const coluna = (L, t, cor, x0, sub) => {
+    rr(x0, yb, colW, hCol, 22 * u); x.fillStyle = 'rgba(8,14,30,.74)'; x.fill(); x.lineWidth = 2 * u; x.strokeStyle = 'rgba(255,255,255,.09)'; x.stroke();
+    x.save(); rr(x0, yb, colW, 52 * u, 22 * u); x.clip(); const gg = x.createLinearGradient(x0, 0, x0 + colW, 0); gg.addColorStop(0, cor); gg.addColorStop(1, cor + '55'); x.fillStyle = gg; x.fillRect(x0, yb, colW, 52 * u); x.restore();
+    T(`GOLS ${(t.sigla || t.nome).toUpperCase()}`, x0 + 22 * u, yb + 37 * u, 30, '#fff', { al: 'left', peso: 900, max: colW - 110 * u });
+    T(String(L.n), x0 + colW - 22 * u, yb + 38 * u, 34, '#fff', { al: 'right', peso: 900 });
+    const y0 = yb + 62 * u + fs * u * 1.02;
+    if (!L.g.length) { T('Sem gols', x0 + colW / 2, y0, fs * .8, '#aab6d8', { peso: 700 }); return; }
+    const sw = (colW - 36 * u + (sub > 1 ? 14 * u : 0)) / sub, porCol = Math.ceil(L.g.length / sub);
+    L.g.forEach(([n, q], i) => {
+      const ci = Math.floor(i / porCol), li = i % porCol, xx = x0 + 18 * u + ci * sw, yl = y0 + li * fs * 1.32 * u;
+      x.beginPath(); x.arc(xx + fs * .2 * u, yl - fs * .33 * u, fs * .16 * u, 0, 7); x.fillStyle = n === 'Autor a confirmar' ? '#aab6d8' : '#f5b301'; x.fill();
+      const bw = q > 1 ? fs * 1.12 * u : 0;
+      T(n.toUpperCase(), xx + fs * .54 * u, yl, fs, n === 'Autor a confirmar' ? '#aab6d8' : '#fff', { al: 'left', peso: 800, max: sw - fs * .58 * u - bw - (sub > 1 ? 24 : 8) * u });
+      if (q > 1) { const bx = xx + sw - bw - (sub > 1 ? 18 : 4) * u; rr(bx, yl - fs * .8 * u, bw, fs * .92 * u, fs * .26 * u); x.fillStyle = '#f5b301'; x.fill(); T('×' + q, bx + bw / 2, yl - fs * .12 * u, fs * .66, '#0a1020', { peso: 900, it: false }); }
+    });
+    if (L.a.length) { let ya = y0 + (porCol - 1) * fs * 1.32 * u + 14 * u + fsA(fs) * 1.25 * u; linhasAst(L, fs).forEach(l => { T(l, x0 + 18 * u, ya, fsA(fs), '#aab6d8', { al: 'left', peso: 600, it: false, fam: UIF, max: colW - 36 * u }); ya += fsA(fs) * 1.38 * u; }); }
+  };
+  coluna(LA, A, cA, M, lay.sA); coluna(LB, B, cB, M + colW + gap, lay.sB);
+  yb += hCol + G + extra;
+  if (temSerie) {
+    const w = W - 2 * M; rr(M, yb, w, hSerie, hSerie / 2); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2 * u; x.strokeStyle = 'rgba(245,179,1,.4)'; x.stroke();
+    const tS = sr.campeao ? `${(time(sr.campeao).sigla || '').toUpperCase()} CAMPEÃO DE ${mesCurto(p.mes).toUpperCase()}!` : `SÉRIE DO MÊS:  ${time(sr.tA).sigla} ${sr.vA} × ${sr.vB} ${time(sr.tB).sigla}` + (sr.emp ? `  •  ${sr.emp} EMPATE${sr.emp > 1 ? 'S' : ''}` : '');
+    T(tS, W / 2, yb + hSerie / 2 + 11 * u, 30, sr.campeao ? '#f5b301' : '#fff', { peso: 800, max: w - 40 * u });
+    yb += hSerie + G + extra;
+  }
+  if (temMes) {
+    const by = yb, w = W - 2 * M; rr(M, by, w, hMes, 24 * u); x.fillStyle = 'rgba(8,14,30,.74)'; x.fill(); x.lineWidth = 2 * u; x.strokeStyle = 'rgba(255,255,255,.09)'; x.stroke();
+    const bloco = (tit, lst, x0) => { T(tit, x0 + 28 * u, by + 58 * u, 29, '#f5b301', { al: 'left', peso: 900, max: w / 2 - 56 * u }); lst.forEach((r, i) => { const yy = by + 120 * u + i * 60 * u; T(`${r.pos}º`, x0 + 28 * u, yy, 30, '#aab6d8', { al: 'left', peso: 800 }); T(nomeJ(r.id).toUpperCase(), x0 + 84 * u, yy, 34, '#fff', { al: 'left', peso: 800, max: w / 2 - 170 * u }); T(String(r.v), x0 + w / 2 - 30 * u, yy, 38, '#fff', { al: 'right', peso: 900 }); }); };
+    bloco('ARTILHARIA DO MÊS', rg, M); bloco('ASSISTÊNCIAS DO MÊS', ra, M + w / 2);
+    x.fillStyle = 'rgba(255,255,255,.1)'; x.fillRect(W / 2 - 1 * u, by + 28 * u, 2 * u, hMes - 56 * u);
+  }
+  T('@liganeosj', W / 2, rodapeY, fmt === 'story' ? 34 : 28, '#fff', { peso: 800, a: .9 });
   return c;
 }
 async function compartilhar(p) {
@@ -1316,7 +1497,7 @@ async function compartilhar(p) {
   });
   const nome = `liga-neo-sj-jogo-${String(p.numero).padStart(2, '0')}-${p.mes}`;
   const out = [];
-  for (const [w, h, rot] of [[1080, 1920, 'Story 9:16'], [1080, 1080, 'Feed 1:1']]) { const c = await arte(p, w, h); let u = ''; try { u = c.toDataURL('image/png'); } catch (e) {} out.push({ u, rot, n: `${nome}-${w}x${h}.png` }); }
+  for (const [w, h, rot] of [[1080, 1920, 'Story 9:16'], [1080, 1350, 'Feed 4:5'], [1080, 1080, 'Quadrado 1:1']]) { const c = await arte(p, w, h); let u = ''; try { u = c.toDataURL('image/png'); } catch (e) {} out.push({ u, rot, n: `${nome}-${w}x${h}.png` }); }
   const el = $('#arts'); if (!el) return;
   el.innerHTML = out.map(o => o.u ? `<div style="display:grid;gap:6px"><img src="${o.u}" alt="Arte ${esc(o.rot)}"><span class="tiny muted">${esc(o.rot)}</span><button class="btn sm" data-a="baixar" data-u="${o.u}" data-n="${esc(o.n)}">${ic('down')} Baixar</button>${navigator.canShare ? `<button class="btn sm" data-a="enviar" data-u="${o.u}" data-n="${esc(o.n)}">${ic('share')} Compartilhar</button>` : ''}</div>` : '<p class="small muted">Não foi possível gerar a arte.</p>').join('');
 }
@@ -1507,6 +1688,7 @@ function confirmar(tit, txt, ok) {
 const ACOES = {
   fechar: () => fecharModal(),
   'sync-info': () => { location.hash = '#ajustes'; },
+  'testar-github': b => testarGithub(b),
   'sync-agora': () => { SYNC.modo = SYNC.modo === 'local' ? 'online' : SYNC.modo; META.dirty = true; push(true); },
   versoes: () => verVersoes(),
   sair: () => confirmar('Sair do painel?', 'Os dados continuam salvos. Você vai precisar do usuário e da senha para entrar de novo.', () => sair()),
