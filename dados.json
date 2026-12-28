@@ -1,6 +1,6 @@
 {
- "versao": 25,
- "atualizadoEm": "2026-12-28T23:49:14.113Z",
+ "versao": 26,
+ "atualizadoEm": "2026-12-28T23:57:19.472Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -1474,7 +1474,7 @@
    "golsVisitante": 9,
    "vencedorId": "",
    "situacao": "encerrado",
-   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 9 x 4 no Jogo 04 de dezembro. Série do mês: AL EC 1 x 1 AL FC. Arena Lobos Esporte Clube é campeão de dezembro! Faltas: AL EC 4 x 5 AL FC. Seleção da rodada: Renan (6,3), Renne (7,2), Wellington (7,4), Bruninho (8,9), Garotinho (8,2), Caio (7,5) e Gleysson (10,0).",
+   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 9 x 4 no Jogo 04 de dezembro. Série do mês: AL EC 1 x 1 AL FC. Arena Lobos Esporte Clube é campeão de dezembro! Faltas: AL EC 4 x 5 AL FC. Seleção da rodada: Renan (6,3), Renne (7,2), Caio (7,5), Bruninho (8,9), Garotinho (8,2), Wellington (7,7) e Gleysson (10,0).",
    "destaque": "Craque do jogo: Gleysson, com 5 gols e nota 10,0.",
    "eventos": [
     {
@@ -1497,8 +1497,8 @@
      "id": "my7ucu9dq9nbs",
      "tipo": "gol",
      "timeId": "al-ec",
-     "jogadorId": "sergio-leopoldino",
-     "assistenciaId": "wellington-silva",
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "sergio-leopoldino",
      "minuto": 14
     },
     {
@@ -1874,7 +1874,7 @@
    "ordem": 0,
    "titulo": "AL FC vence o Jogo 04 de dezembro por 9 x 4",
    "imagem": "escudo-al-fc.png",
-   "texto": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 9 x 4 no Jogo 04 de dezembro, na Arena Lobos. Série do mês: AL EC 1 x 1 AL FC. Arena Lobos Esporte Clube é campeão de dezembro!\n\nGols do AL FC: Gleysson (5), Caio, Bruninho, Garotinho e Diarista. Assistências: Bruninho (2), Renne, Garotinho e Marcelo.\nGols do AL EC: Serjão, Wellington, Márcio e Diarista. Assistências: Wellington, Ramiri e Rato.\n\nCraque do jogo: Gleysson, com nota 10,0.\n\nSeleção da rodada: Renan (6,3), Renne (7,2), Wellington (7,4), Bruninho (8,9), Garotinho (8,2), Caio (7,5) e Gleysson (10,0)."
+   "texto": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 9 x 4 no Jogo 04 de dezembro, na Arena Lobos. Série do mês: AL EC 1 x 1 AL FC. Arena Lobos Esporte Clube é campeão de dezembro!\n\nGols do AL FC: Gleysson (5), Caio, Bruninho, Garotinho e Diarista. Assistências: Bruninho (2), Renne, Garotinho e Marcelo.\nGols do AL EC: Wellington (2), Márcio e Diarista. Assistências: Serjão, Ramiri e Rato.\n\nCraque do jogo: Gleysson, com nota 10,0.\n\nSeleção da rodada: Renan (6,3), Renne (7,2), Caio (7,5), Bruninho (8,9), Garotinho (8,2), Wellington (7,7) e Gleysson (10,0)."
   },
   {
    "id": "jogo-03-dezembro-2026",
