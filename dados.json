@@ -1,6 +1,6 @@
 {
- "versao": 24,
- "atualizadoEm": "2026-12-23T01:59:19.481Z",
+ "versao": 25,
+ "atualizadoEm": "2026-12-28T23:49:14.113Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -1459,6 +1459,137 @@
    "midia": [],
    "fonte": "Painel oficial da Liga Neo SJ • publicado em 22/12/2026",
    "destaqueJogadorId": "ramiri"
+  },
+  {
+   "id": "2026-12-jogo-04",
+   "titulo": "Jogo 04",
+   "rodada": 4,
+   "mes": "2026-12",
+   "data": "2026-12-28",
+   "hora": "19:10",
+   "local": "Arena Lobos",
+   "mandanteId": "al-ec",
+   "visitanteId": "al-fc",
+   "golsMandante": 4,
+   "golsVisitante": 9,
+   "vencedorId": "",
+   "situacao": "encerrado",
+   "resumo": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 9 x 4 no Jogo 04 de dezembro. Série do mês: AL EC 1 x 1 AL FC. Arena Lobos Esporte Clube é campeão de dezembro! Faltas: AL EC 4 x 5 AL FC. Seleção da rodada: Renan (6,3), Renne (7,2), Wellington (7,4), Bruninho (8,9), Garotinho (8,2), Caio (7,5) e Gleysson (10,0).",
+   "destaque": "Craque do jogo: Gleysson, com 5 gols e nota 10,0.",
+   "eventos": [
+    {
+     "id": "my7tv6fb6fgbv",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "caio-silva",
+     "assistenciaId": "bruno-ferraz",
+     "minuto": 1
+    },
+    {
+     "id": "my7u13xdy4fkd",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "bruno-ferraz",
+     "assistenciaId": "",
+     "minuto": 5
+    },
+    {
+     "id": "my7ucu9dq9nbs",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "sergio-leopoldino",
+     "assistenciaId": "wellington-silva",
+     "minuto": 14
+    },
+    {
+     "id": "my7ukt9rdyo4e",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "sergio-alves",
+     "assistenciaId": "renne-andre",
+     "minuto": 20
+    },
+    {
+     "id": "my7urleow3bwn",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "wellington-silva",
+     "assistenciaId": "ramiri",
+     "minuto": 26
+    },
+    {
+     "id": "my7uy44ln0e8r",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "bruno-ferraz",
+     "minuto": 31
+    },
+    {
+     "id": "my7v6b46mdb6b",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "",
+     "minuto": 35
+    },
+    {
+     "id": "my7vb0cuudgit",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "marcio-smith",
+     "assistenciaId": "",
+     "minuto": 38
+    },
+    {
+     "id": "my7vc16qqooej",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "",
+     "assistenciaId": "sergio-alves",
+     "minuto": 39,
+     "diarista": true,
+     "nomeDiarista": ""
+    },
+    {
+     "id": "my7viyphyq0fj",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "marcelo-cavalcanti",
+     "minuto": 44
+    },
+    {
+     "id": "my7vu0m7jszlu",
+     "tipo": "gol",
+     "timeId": "al-ec",
+     "jogadorId": "",
+     "assistenciaId": "eduardo-rato",
+     "minuto": 53,
+     "diarista": true,
+     "nomeDiarista": ""
+    },
+    {
+     "id": "my7vvu6v4aji1",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "",
+     "minuto": 54
+    },
+    {
+     "id": "my7vy5hcc4rad",
+     "tipo": "gol",
+     "timeId": "al-fc",
+     "jogadorId": "gleysson-nascimento",
+     "assistenciaId": "",
+     "minuto": 56
+    }
+   ],
+   "incluidoNoTotalOficial": false,
+   "midia": [],
+   "fonte": "Painel oficial da Liga Neo SJ • publicado em 28/12/2026",
+   "destaqueJogadorId": "gleysson-nascimento"
   }
  ],
  "totais": [
@@ -1736,6 +1867,15 @@
   }
  ],
  "noticias": [
+  {
+   "id": "jogo-04-dezembro-2026",
+   "data": "2026-12-28",
+   "categoria": "Resultado",
+   "ordem": 0,
+   "titulo": "AL FC vence o Jogo 04 de dezembro por 9 x 4",
+   "imagem": "escudo-al-fc.png",
+   "texto": "O Arena Lobos Futebol Clube venceu o Arena Lobos Esporte Clube por 9 x 4 no Jogo 04 de dezembro, na Arena Lobos. Série do mês: AL EC 1 x 1 AL FC. Arena Lobos Esporte Clube é campeão de dezembro!\n\nGols do AL FC: Gleysson (5), Caio, Bruninho, Garotinho e Diarista. Assistências: Bruninho (2), Renne, Garotinho e Marcelo.\nGols do AL EC: Serjão, Wellington, Márcio e Diarista. Assistências: Wellington, Ramiri e Rato.\n\nCraque do jogo: Gleysson, com nota 10,0.\n\nSeleção da rodada: Renan (6,3), Renne (7,2), Wellington (7,4), Bruninho (8,9), Garotinho (8,2), Caio (7,5) e Gleysson (10,0)."
+  },
   {
    "id": "jogo-03-dezembro-2026",
    "data": "2026-12-21",
