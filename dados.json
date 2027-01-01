@@ -1,6 +1,6 @@
 {
- "versao": 26,
- "atualizadoEm": "2026-12-28T23:57:19.472Z",
+ "versao": 27,
+ "atualizadoEm": "2027-01-01T02:34:37.000Z",
  "config": {
   "nome": "Liga Neo SJ",
   "slogan": "Seja Você o protagonista desse jogo!",
@@ -26,19 +26,7 @@
   "regraPrincipal": "Respeito, compromisso e espírito esportivo. A Liga Neo SJ é uma competição entre amigos. A intenção é competir, se divertir e manter o ambiente organizado, garantindo uma experiência justa e positiva para todos.",
   "totaisReferencia": "Ranking final de outubro de 2026 (após o Jogo 04)",
   "totaisMes": "2026-10",
-  "totaisRotulo": "Ranking final de outubro",
-  "novasEquipesTitulo": "Duas novas equipes chegando",
-  "novasEquipesTexto": "A Liga Neo SJ vai ganhar duas novas equipes. Elencos e data de estreia a confirmar.",
-  "novasEquipes": [
-   {
-    "nome": "Clube Atlético Lobos",
-    "escudo": "escudo-clube-atletico-lobos.webp"
-   },
-   {
-    "nome": "Associação Esportiva Lobos",
-    "escudo": "escudo-associacao-esportiva-lobos.webp"
-   }
-  ]
+  "totaisRotulo": "Ranking final de outubro"
  },
  "times": [
   {
@@ -1717,8 +1705,8 @@
   {
    "id": "f5",
    "icone": "empate",
-   "titulo": "Empate 2x2",
-   "texto": "Se os quatro jogos terminarem em 2 vitórias para cada equipe, o campeão será definido pelo saldo de gols.",
+   "titulo": "Série empatada",
+   "texto": "Se a série do mês terminar empatada em vitórias (2 x 2, 1 x 1…), o campeão é decidido no shootout. O saldo de gols não desempata.",
    "ordem": 5
   },
   {
@@ -1920,15 +1908,6 @@
    "titulo": "AL EC e AL FC empatam por 8 x 8 no Jogo 01 de dezembro",
    "imagem": "",
    "texto": "Arena Lobos Esporte Clube e Arena Lobos Futebol Clube empataram por 8 x 8 no Jogo 01 de dezembro, na Arena Lobos. Série do mês: AL EC 0 x 0 AL FC.\n\nGols do AL EC: Wellington (3), Márcio, Mago, Chocolate, Ramiri e Rato. Assistências: Rato (2), Mago, Carlos e Ramiri.\nGols do AL FC: Bruninho (3), Renne (2), Caio, Garotinho e Marcelo. Assistências: Neto (2) e Caio.\n\nCraque do jogo: Bruninho, com nota 9,6.\n\nSeleção da rodada: Renan (5,7), Mago (7,8), Caio (7,8), Wellington (9,1), Rato (8,5), Renne (8,1) e Bruninho (9,6)."
-  },
-  {
-   "id": "novas-equipes-lobos",
-   "data": "2026-11-18",
-   "categoria": "Comunicado",
-   "ordem": 0,
-   "titulo": "Em breve: duas novas equipes na Liga Neo SJ",
-   "imagem": "escudo-clube-atletico-lobos.webp",
-   "texto": "A Liga Neo SJ vai ganhar duas novas equipes: o Clube Atlético Lobos e a Associação Esportiva Lobos.\n\nOs elencos e a data de estreia serão divulgados em breve no Instagram oficial da liga."
   },
   {
    "id": "jogo-02-novembro-2026",
