@@ -344,6 +344,20 @@ h1{font-size:2.05rem;line-height:1}h2{font-size:1.45rem;line-height:1.05}h3{font
 .turn{font-family:var(--disp);font-style:italic;font-size:1.15rem}
 .champ{font-family:var(--disp);font-style:italic;font-size:1.15rem}
 .sheet h2{font-size:1.6rem}
+
+/* Copa Neo SJ e shootout */
+.sobox{display:grid;gap:10px;margin-top:10px;padding:12px;border:1px dashed var(--line2);border-radius:var(--r)}
+.sec.card.sobox,.card>.sobox:first-child{margin-top:0}
+.sotag{display:inline-block;margin-top:6px;font-size:.72rem;font-weight:800;color:#ffe08a;letter-spacing:.02em}
+.cxtime{border-top:4px solid var(--tc)}
+.cxesc{display:grid;justify-items:center;gap:4px;cursor:pointer;color:var(--mut)}
+.cxesc .av.lg{border:2px dashed var(--line2)}
+.cxtab{width:100%;border-collapse:collapse;font-size:.86rem}.cxtab th{font-size:.66rem;color:var(--mut);font-weight:800;text-transform:uppercase;padding:8px 6px}
+.cxtab td{padding:8px 6px;text-align:center;border-top:1px solid var(--line)}.cxtab tr.cxq td{background:rgba(245,179,1,.08)}.cxtab tr.cxq td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.mcard.cxfinal{border-color:var(--gold)}
+.bigbtn[style*="background"]{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.ev[style*="--tc"]{border-left:4px solid var(--tc)}
+.sbt[style*="--tc"] b{color:var(--tc)}
 </style>
 </head>
 <body>
@@ -457,10 +471,13 @@ document.addEventListener('visibilitychange', async () => {
 function estadoVazio() {
   return { v: 1, criadoEm: new Date().toISOString(), atualizadoEm: '', config: { nome: 'Liga Neo SJ', local: 'Arena Lobos', duracaoTempo: 0 }, times: [], jogadores: [], meses: [], partidas: [], baseline: [], campeoesImportados: [] };
 }
+const SHOOTOUTS_OFICIAIS = { '2026-11': { vencedor: 'al-fc', a: '', b: '' }, '2026-12': { vencedor: 'al-ec', a: '', b: '' } };
 function normalizar(e) {
   const s = Object.assign(estadoVazio(), e || {});
   s.config = Object.assign(estadoVazio().config, s.config || {});
   ['times', 'jogadores', 'meses', 'partidas', 'baseline', 'campeoesImportados', 'taticas'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  s.meses.forEach(m => { if (m.shootout === undefined && SHOOTOUTS_OFICIAIS[m.id]) m.shootout = { ...SHOOTOUTS_OFICIAIS[m.id] }; });
+  s.copas = Array.isArray(s.copas) ? s.copas.map(c => cxNormalizar(c, s)) : [];
   s.meses.forEach(m => { m.draft = Object.assign({ A: '', B: '', capA: '', capB: '', azul: [], vermelho: [], ausentes: [], escolhas: [], data: '', hora: '', finalizado: false, vez: 'A' }, m.draft || {}); m.escalacao = m.escalacao || {}; });
   s.partidas.forEach(p => { p.eventos = p.eventos || []; p.freq = p.freq || {}; p.ajuste = p.ajuste || {}; p.relogio = Object.assign({ rodando: false, inicio: 0, acumulado: 0, periodo: 1 }, p.relogio || {}); });
   return s;
@@ -551,10 +568,31 @@ function serie(mesId, ate) {
   const ps = partidasDoMes(mesId).filter(p => p.status === 'encerrada' && (!ate || !p.numero || p.numero <= ate));
   let vA = 0, vB = 0, sA = 0, sB = 0, emp = 0;
   ps.forEach(p => { const pl = placar(p); const gA = p.timeA === tA ? pl.A : pl.B, gB = p.timeA === tA ? pl.B : pl.A; sA += gA; sB += gB; if (gA > gB) vA++; else if (gB > gA) vB++; else emp++; });
-  let campeao = '', criterio = '';
+  let campeao = '', criterio = '', empatada = false;
+  const so = m && m.shootout && (m.shootout.vencedor === tA || m.shootout.vencedor === tB) ? m.shootout : null;
   if (vA >= 3) { campeao = tA; criterio = '3 vitórias'; } else if (vB >= 3) { campeao = tB; criterio = '3 vitórias'; }
-  else if (ps.length >= 4) { if (vA > vB) { campeao = tA; criterio = 'mais vitórias'; } else if (vB > vA) { campeao = tB; criterio = 'mais vitórias'; } else if (sA !== sB) { campeao = sA > sB ? tA : tB; criterio = 'saldo de gols'; } else criterio = 'empate total'; }
-  return { tA, tB, vA, vB, sA, sB, emp, jogos: ps.length, total: partidasDoMes(mesId).length, campeao, criterio };
+  else if (ps.length >= 4) { if (vA > vB) { campeao = tA; criterio = 'mais vitórias'; } else if (vB > vA) { campeao = tB; criterio = 'mais vitórias'; } else { empatada = true; if (so) { campeao = so.vencedor; criterio = 'no shootout'; } else criterio = `Série empatada em ${vA} x ${vB}: a decisão é no shootout`; } }
+  return { tA, tB, vA, vB, sA, sB, emp, jogos: ps.length, total: partidasDoMes(mesId).length, campeao, criterio, empatada, shootout: empatada ? so : null };
+}
+/* Série empatada em vitórias (2 x 2, 1 x 1…): quem decide é o shootout, não o saldo de gols */
+function soTexto(sr) {
+  const so = sr && sr.shootout; if (!so) return '';
+  const pl = so.a !== '' && so.a != null && so.b !== '' && so.b != null ? ` (${time(sr.tA).sigla} ${so.a} x ${so.b} ${time(sr.tB).sigla})` : '';
+  return `${time(so.vencedor).sigla} venceu no shootout${pl}`;
+}
+function soDoJogo(p) {
+  const sr = serie(p.mes); if (!sr.shootout) return '';
+  const ult = partidasDoMes(p.mes).filter(x => x.status === 'encerrada').pop();
+  return ult && ult.id === p.id ? soTexto(sr) : '';
+}
+function blocoShootout(mesId) {
+  const m = getMes(mesId), sr = serie(mesId); if (!m || !sr.empatada) return '';
+  const so = m.shootout || {};
+  return `<div class="sobox"><div class="row between"><b>🎯 Shootout</b>${so.vencedor ? `<button class="btn sm ghost" data-a="so-limpar" data-m="${esc(mesId)}">Limpar</button>` : ''}</div>
+    <p class="small muted" style="margin:0">A série terminou ${sr.vA} x ${sr.vB} em vitórias. Quem venceu o shootout?</p>
+    <div class="grid g2" style="gap:8px">${[sr.tA, sr.tB].map(t => `<button class="btn ${so.vencedor === t ? (t === sr.tA ? 'blue' : 'red') : ''}" data-a="so-venc" data-m="${esc(mesId)}" data-t="${esc(t)}">${crest(time(t), 'av sm')} ${esc(time(t).sigla || time(t).nome)}</button>`).join('')}</div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><span class="small muted" style="flex:1">Placar (opcional)</span><input type="number" min="0" inputmode="numeric" style="width:64px;text-align:center" value="${esc(so.a ?? '')}" data-in="so-a" data-m="${esc(mesId)}" aria-label="Shootout ${esc(time(sr.tA).sigla)}"><b>×</b><input type="number" min="0" inputmode="numeric" style="width:64px;text-align:center" value="${esc(so.b ?? '')}" data-in="so-b" data-m="${esc(mesId)}" aria-label="Shootout ${esc(time(sr.tB).sigla)}"></div>
+</div>`;
 }
 /* ---------- Notas por jogo (estilo SofaScore) ---------- */
 const NOTA = { base: 6, gol: 1, assist: .7, vit: .5, emp: .1, der: -.3, contra: -.8, falta: -.1, gkLimpo: 1, gkSofrido: -.3, zgLimpo: .5, zgSofrido: -.1 };
@@ -613,7 +651,7 @@ let UI = { draftMes: '', campoMes: '', campoTime: '', jogosMes: '', rkTab: 'g', 
 const rota = () => (location.hash || '#inicio').slice(1);
 function shell(conteudo) {
   const r = rota().split('-')[0];
-  const ativo = { jogador: 'mais', jogadores: 'mais', historico: 'mais', mes: 'mais', ajustes: 'mais', jogo: 'jogos', tatica: 'campo' }[r] || r;
+  const ativo = { jogador: 'mais', jogadores: 'mais', historico: 'mais', mes: 'mais', ajustes: 'mais', jogo: 'jogos', tatica: 'campo', copa: 'mais', copajogo: 'mais' }[r] || r;
   return `<header class="top"><img src="/logo-liga.png" alt=""><div><b>Liga Neo SJ</b><div class="sub">Painel de controle</div></div><button class="sync" id="sync" data-a="sync-info"></button></header>
   ${SYNC.modo === 'local' ? `<div style="max-width:1100px;margin:12px auto 0;padding:0 16px"><div class="banner">${ic('gear')}<span><b>Banco online ainda não ativado.</b> As alterações estão salvas só neste aparelho e serão enviadas assim que o banco for ativado.</span></div></div>` : ''}
   <main id="main">${conteudo}</main>
@@ -622,7 +660,7 @@ function shell(conteudo) {
 function render() {
   if (!S) return;
   const r = rota(); const [pg, ...rest] = r.split('-'); const arg = rest.join('-');
-  const P = { inicio: pgInicio, draft: pgDraft, campo: pgCampo, jogos: pgJogos, jogo: () => pgJogo(arg), ranking: pgRanking, mais: pgMais, jogadores: pgJogadores, jogador: () => pgJogador(arg), historico: pgHistorico, mes: pgMes, ajustes: pgAjustes, tatica: pgTatica }[pg] || pgInicio;
+  const P = { inicio: pgInicio, draft: pgDraft, campo: pgCampo, jogos: pgJogos, jogo: () => pgJogo(arg), ranking: pgRanking, mais: pgMais, jogadores: pgJogadores, jogador: () => pgJogador(arg), historico: pgHistorico, mes: pgMes, ajustes: pgAjustes, tatica: pgTatica, copa: pgCopa, copajogo: () => pgCopaJogo(arg) }[pg] || pgInicio;
   const y = window.scrollY, mesmo = render._r === r; render._r = r;
   const app = $('#app'), html = shell(P());
   if (mesmo && app.firstChild) morph(app, html); else app.innerHTML = html;
@@ -634,6 +672,7 @@ function render() {
   if (pg === 'tatica') ligarTatica(!mesmo);
   if (pg !== 'jogo') document.body.classList.remove('mcfora');
   document.body.classList.toggle('tatcheia', pg === 'tatica' && !!UI.tatCheia);
+  if (pg === 'copajogo') cxTick(arg); else clearTimeout(cxTimer);
   if (pg === 'jogo') { tickRelogio(); posJogo(arg); }
   else if (UI.tela) { UI.tela = false; telaCheia(false); }
   document.body.style.overflow = UI.tela && pg === 'jogo' ? 'hidden' : '';
@@ -669,7 +708,7 @@ function mcard(p) {
   const gols = p.eventos.filter(e => e.tipo === 'gol');
   return `<a class="mcard" href="#jogo-${esc(p.id)}"><div class="row between"><span class="eyebrow">Jogo ${String(p.numero || '').padStart(2, '0')} • ${esc(mesCurto(p.mes))}</span>${st}</div>
     <div class="score"><div class="tm">${crest(A)}<b>${esc(A.sigla || A.nome)}</b></div><div class="pl">${p.status === 'agendada' && !p.placarManual ? '<em>×</em>' : `${pl.A}<em>×</em>${pl.B}`}</div><div class="tm">${crest(B)}<b>${esc(B.sigla || B.nome)}</b></div></div>
-    <div class="small muted">${p.data ? esc(fmtData(p.data)) : 'Data a confirmar'}${p.hora ? ' • ' + esc(p.hora) : ''}${gols.length ? ' • ' + gols.length + ' gols registrados' : ''}</div></a>`;
+    <div class="small muted">${p.data ? esc(fmtData(p.data)) : 'Data a confirmar'}${p.hora ? ' • ' + esc(p.hora) : ''}${gols.length ? ' • ' + gols.length + ' gols registrados' : ''}</div>${soDoJogo(p) ? `<div class="sotag">🎯 ${esc(soDoJogo(p))}</div>` : ''}</a>`;
 }
 
 /* ---------- Início ---------- */
@@ -698,7 +737,7 @@ function pgInicio() {
     <div class="card" style="display:grid;gap:10px"><div class="sec-h"><h2>Assistências</h2><a class="small" href="#ranking">Ver tudo</a></div>${rkList(ra.slice(0, 5), 'assist.')}</div>
   </div></div>
   <div class="sec"><h2>Acesso rápido</h2><div class="grid g3">
-    <a class="btn" href="#draft">${ic('list')} Draft</a><a class="btn" href="#campo">${ic('field')} Escalação</a><a class="btn" href="#tatica">🧠 Mesa tática</a><a class="btn pri" href="#jogos">${ic('clock')} Controle do jogo</a>
+    <a class="btn" href="#draft">${ic('list')} Draft</a><a class="btn" href="#campo">${ic('field')} Escalação</a><a class="btn" href="#tatica">🧠 Mesa tática</a><a class="btn pri" href="#jogos">${ic('clock')} Controle do jogo</a><a class="btn pri" href="#copa">${ic('trophy')} Copa Neo SJ</a>
     <a class="btn" href="#ranking">${ic('chart')} Estatísticas</a><a class="btn" href="#historico">${ic('hist')} Resultados</a><a class="btn" href="#jogadores">${ic('users')} Jogadores</a></div></div>`;
 }
 function rkList(lin, un) {
@@ -900,7 +939,7 @@ function pgJogos() {
   const m = getMes(UI.jogosMes) || mesAtual(); if (!m) return '<p class="muted">Nenhum mês cadastrado.</p>';
   UI.jogosMes = m.id; const ps = partidasDoMes(m.id), sr = serie(m.id);
   return `<div class="sec"><span class="eyebrow">Controle do jogo</span><h1>Jogos de ${esc(mesCurto(m.id))}</h1>${mesChips(m.id, 'jg-mes')}</div>
-  <div class="sec card"><div class="series"><div class="${corLado('A')}"><div class="row" style="justify-content:center">${crest(time(sr.tA), 'av sm')}<b>${esc(time(sr.tA).sigla)}</b></div><div class="w">${sr.vA}</div></div><div class="small muted">vitórias na série<br>${sr.jogos} de 4 jogos</div><div class="${corLado('B')}"><div class="row" style="justify-content:center">${crest(time(sr.tB), 'av sm')}<b>${esc(time(sr.tB).sigla)}</b></div><div class="w">${sr.vB}</div></div></div>${sr.campeao ? `<div class="champ" style="margin-top:10px">${ic('trophy')}${esc(time(sr.campeao).nome)} campeão do mês (${esc(sr.criterio)})</div>` : ''}</div>
+  <div class="sec card"><div class="series"><div class="${corLado('A')}"><div class="row" style="justify-content:center">${crest(time(sr.tA), 'av sm')}<b>${esc(time(sr.tA).sigla)}</b></div><div class="w">${sr.vA}</div></div><div class="small muted">vitórias na série<br>${sr.jogos} de 4 jogos</div><div class="${corLado('B')}"><div class="row" style="justify-content:center">${crest(time(sr.tB), 'av sm')}<b>${esc(time(sr.tB).sigla)}</b></div><div class="w">${sr.vB}</div></div></div>${sr.campeao ? `<div class="champ" style="margin-top:10px">${ic('trophy')}${esc(time(sr.campeao).nome)} campeão do mês (${esc(sr.criterio)})</div>` : ''}${blocoShootout(m.id)}</div>
   <div class="sec"><div class="sec-h"><h2>Partidas</h2><button class="btn pri" data-a="pt-nova">${ic('plus')} Novo jogo</button></div>${ps.map(mcard).join('') || '<p class="muted">Nenhum jogo cadastrado neste mês.</p>'}</div>`;
 }
 function formPartida(p) {
@@ -930,10 +969,12 @@ function pgJogo(id) {
   const enc = p.status === 'encerrada';
   const head = `<div class="sec"><a class="small" href="#jogos">← Jogos</a><div class="row between"><div><span class="eyebrow">Jogo ${String(p.numero).padStart(2, '0')} • ${esc(mesLabel(p.mes))}</span><h1>${esc(A.sigla)} × ${esc(B.sigla)}</h1><div class="small muted">${p.data ? esc(diaSemana(p.data)) + ', ' + esc(fmtData(p.data)) : 'Data a confirmar'}${p.hora ? ' • ' + esc(p.hora) : ''}${p.local ? ' • ' + esc(p.local) : ''}</div></div><button class="btn sm" data-a="pt-editar">${ic('edit')} Editar</button></div></div>
   <div class="sec card sb ${p.status === 'ao_vivo' ? 'aovivo' : ''}"><div class="sbt ${corLado(lA)}">${crest(A)}<b>${esc(A.sigla || A.nome)}</b><small>${esc(A.nome)}</small></div>
-    <div class="sbm"><div class="pl" data-placar>${pl.A}<em>×</em>${pl.B}</div>${p.status === 'ao_vivo' ? '<span class="live">Ao vivo</span>' : enc ? '<span class="badge">Encerrado</span>' : '<span class="badge b-sel">Agendado</span>'}</div>
+    <div class="sbm"><div class="pl" data-placar>${pl.A}<em>×</em>${pl.B}</div>${p.status === 'ao_vivo' ? '<span class="live">Ao vivo</span>' : enc ? '<span class="badge">Encerrado</span>' : '<span class="badge b-sel">Agendado</span>'}${soDoJogo(p) ? `<span class="sotag">🎯 ${esc(soDoJogo(p))}</span>` : ''}</div>
     <div class="sbt ${corLado(lB)}">${crest(B)}<b>${esc(B.sigla || B.nome)}</b><small>${esc(B.nome)}</small></div></div>`;
   const tl = `<div class="sec"><h2>Lances</h2><div class="tl">${evs.map(e => evLinha(p, e, m)).join('') || '<p class="muted small">Nenhum lance registrado.</p>'}</div>${p.placarManual && !p.eventos.some(e => e.tipo === 'gol') ? '<p class="tiny muted">Placar registrado sem os lances (resultado oficial).</p>' : ''}</div>`;
-  if (enc) return head + blocoFreq(p) + blocoNotas(p) + tl + `<div class="sec card" style="display:grid;gap:10px"><div class="row between"><b>Faltas</b><span class="num">${esc(A.sigla)} ${faltas(p, p.timeA)} • ${faltas(p, p.timeB)} ${esc(B.sigla)}</span></div><div class="field"><label>Destaque da partida</label><input value="${esc(p.destaque || '')}" data-in="pt-dest" placeholder="Ex.: Gleysson: 2 gols e 3 assistências"></div></div>
+  const ultEnc = enc && partidasDoMes(p.mes).filter(x => x.status === 'encerrada').pop();
+  const soJogo = ultEnc && ultEnc.id === p.id && serie(p.mes).empatada ? `<div class="sec card">${blocoShootout(p.mes)}</div>` : '';
+  if (enc) return head + soJogo + blocoFreq(p) + blocoNotas(p) + tl + `<div class="sec card" style="display:grid;gap:10px"><div class="row between"><b>Faltas</b><span class="num">${esc(A.sigla)} ${faltas(p, p.timeA)} • ${faltas(p, p.timeB)} ${esc(B.sigla)}</span></div><div class="field"><label>Destaque da partida</label><input value="${esc(p.destaque || '')}" data-in="pt-dest" placeholder="Ex.: Gleysson: 2 gols e 3 assistências"></div></div>
     <div class="sec row"><button class="btn pri" data-a="compartilhar">${ic('share')} Relatório e artes</button><button class="btn pri" data-a="pub-site">${ic('up')} Publicar no site</button><button class="btn" data-a="pt-reabrir">Reabrir jogo</button></div>${p.publicadoSite ? `<p class="tiny muted sec" style="margin-top:-6px">Publicado no site em ${new Date(p.publicadoSite.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}${p.publicadoSite.em < Math.max(0, ...p.eventos.map(e => e.ts || 0)) ? ' • houve alterações depois: publique de novo' : ''}.</p>` : ''}`;
   const over = dur && ms >= dur;
   const livebar = `<div class="livebar" id="livebar" aria-hidden="true"><span class="lbt ${corLado(lA)}">${crest(A)}<b>${esc(A.sigla)}</b></span><span class="lbm"><b class="lbp" data-placar>${pl.A}<em>×</em>${pl.B}</b><span class="lbc ${over ? 'over' : ''}" data-clock>${mmss(ms)}</span></span><span class="lbt ${corLado(lB)}"><b>${esc(B.sigla)}</b>${crest(B)}</span><button class="lbplay ${p.relogio.rodando ? 'on' : ''}" data-a="${p.relogio.rodando ? 'rl-pausar' : 'rl-iniciar'}" aria-label="${p.relogio.rodando ? 'Pausar' : 'Iniciar'}">${ic(p.relogio.rodando ? 'pause' : 'play', '')}</button></span></div>`;
@@ -1165,10 +1206,10 @@ function resumoGols(p) {
 /* ---------- Controle mensal ---------- */
 function pgMes() {
   const ms = mesesOrd().slice().reverse();
-  return `<div class="sec"><span class="eyebrow">Competição</span><h1>Controle mensal</h1><p class="small muted">Cada mês tem dois times e quatro jogos. Quem chegar a três vitórias é campeão; se terminar 2 a 2, o saldo de gols desempata.</p><button class="btn pri" data-a="mes-novo">${ic('plus')} Iniciar novo mês</button></div>
+  return `<div class="sec"><span class="eyebrow">Competição</span><h1>Controle mensal</h1><p class="small muted">Cada mês tem dois times e quatro jogos. Quem chegar a três vitórias é campeão. Se a série terminar empatada em vitórias (2 x 2, 1 x 1…), o campeão sai no shootout. Saldo de gols não desempata.</p><button class="btn pri" data-a="mes-novo">${ic('plus')} Iniciar novo mês</button></div>
   ${ms.map(m => { const sr = serie(m.id); const ps = partidasDoMes(m.id); return `<div class="sec card" style="display:grid;gap:10px"><div class="row between"><h2>${esc(mesLabel(m.id))}</h2><span class="badge">${sr.jogos}/4 jogos</span></div>
     <div class="series"><div class="${corLado('A')}"><b>${esc(time(sr.tA).sigla)}</b><div class="w">${sr.vA}</div><div class="tiny muted">${sr.sA} gols</div></div><div class="small muted">vitórias${sr.emp ? `<br>${sr.emp} empate(s)` : ''}</div><div class="${corLado('B')}"><b>${esc(time(sr.tB).sigla)}</b><div class="w">${sr.vB}</div><div class="tiny muted">${sr.sB} gols</div></div></div>
-    ${sr.campeao ? `<div class="champ">${ic('trophy')}${esc(time(sr.campeao).nome)} campeão (${esc(sr.criterio)})</div>` : sr.criterio ? `<div class="banner">${esc(sr.criterio)}</div>` : ''}
+    ${sr.campeao ? `<div class="champ">${ic('trophy')}${esc(time(sr.campeao).nome)} campeão (${esc(sr.criterio)})</div>` : sr.criterio ? `<div class="banner">${esc(sr.criterio)}</div>` : ''}${blocoShootout(m.id)}
     <div class="plist">${ps.map(p => { const pl = placar(p); return `<a class="prow" href="#jogo-${esc(p.id)}"><b style="min-width:70px">Jogo ${String(p.numero).padStart(2, '0')}</b><span class="t small">${esc(time(p.timeA).sigla)} <span class="num" style="font-weight:900;font-size:1rem;margin:0 4px">${p.status === 'agendada' && !p.placarManual ? '–' : pl.A + ' × ' + pl.B}</span> ${esc(time(p.timeB).sigla)}</span><span class="small muted">${p.data ? esc(fmtDataCurta(p.data)) : ''}</span></a>`; }).join('') || '<p class="small muted">Sem jogos.</p>'}</div></div>`; }).join('')}`;
 }
 
@@ -1178,6 +1219,7 @@ function pgMais() {
   <a class="prow" href="#jogadores">${ic('users')}<span class="t"><b>Jogadores</b><small>Cadastrar, editar e status</small></span></a>
   <a class="prow" href="#tatica">${ic('field')}<span class="t"><b>Mesa tática</b><small>Prancheta para os capitães montarem jogadas</small></span></a>
   <a class="prow" href="#historico">${ic('hist')}<span class="t"><b>Histórico e resultados</b><small>Todas as partidas, por mês</small></span></a>
+  <a class="prow" href="#copa">${ic('trophy')}<span class="t"><b>Copa Neo SJ</b><small>Organizador de torneio: times, tabela, classificação e artilharia</small></span></a>
   <a class="prow" href="#mes">${ic('trophy')}<span class="t"><b>Controle mensal</b><small>Série de 4 jogos e campeões</small></span></a>
   <a class="prow" href="#ajustes">${ic('gear')}<span class="t"><b>Ajustes e backup</b><small>Sincronização, versões e instalação</small></span></a>
   <a class="prow" href="/" target="_blank" rel="noopener">${ic('ext')}<span class="t"><b>Site oficial</b><small>liganeosj.vercel.app</small></span></a>
@@ -1251,7 +1293,7 @@ function dadosParaSite(p) {
   const serieTxt = `${time(sr.tA).sigla} ${sr.vA} x ${sr.vB} ${time(sr.tB).sigla}`;
   const selTxt = sel ? juntar([sel.gk, ...sel.back, ...sel.mid, sel.atk].filter(Boolean).map(r => `${nomeJ(r.id)} (${ntFmt(r.n)})`)) : '';
   const frase = venc ? `O ${venc.nome} venceu o ${perd.nome} por ${mx} x ${mn}` : `${A.nome} e ${B.nome} empataram por ${pl.A} x ${pl.B}`;
-  const campeao = sr.campeao ? ` ${time(sr.campeao).nome} é campeão de ${mesN}!` : '';
+  const campeao = sr.campeao ? ` ${time(sr.campeao).nome} é campeão de ${mesN}${sr.criterio === 'no shootout' ? ' no shootout' + (soTexto(sr).includes('(') ? ' ' + soTexto(sr).slice(soTexto(sr).indexOf('(')) : '') : ''}!` : (sr.empatada ? ' A série terminou empatada e a decisão vai para o shootout.' : '');
   const resumo = `${frase} no Jogo ${NN} de ${mesN}. Série do mês: ${serieTxt}.${campeao} Faltas: ${A.sigla} ${faltas(p, p.timeA)} x ${faltas(p, p.timeB)} ${B.sigla}.` + (selTxt ? ` Seleção da rodada: ${selTxt}.` : '');
   const partes = c ? [c.g ? c.g + (c.g > 1 ? ' gols' : ' gol') : '', c.a ? c.a + (c.a > 1 ? ' assistências' : ' assistência') : ''].filter(Boolean) : [];
   const destaque = c ? `Craque do jogo: ${nomeJ(c.id)}, com ${partes.length ? partes.join(', ') + ' e ' : ''}nota ${ntFmt(c.n)}.` : '';
@@ -1341,7 +1383,7 @@ function relatorio(p) {
   if (fl.length) t += `\n🚫 Faltaram: ${fl.map(id => nomeJ(id) + (freqDe(p, id).sub ? ` (entrou ${freqDe(p, id).sub})` : '')).join(', ')}`;
   const sel = selecaoRodada(p);
   if (sel) { t += `\n\n🌟 Craque do jogo: ${nomeJ(sel.craque.id)} • nota ${ntFmt(sel.craque.n)}`; t += `\n📋 Seleção da rodada\n${[sel.gk, ...sel.back, ...sel.mid, sel.atk].filter(Boolean).map(r => `${nomeJ(r.id)} – ${ntFmt(r.n)}`).join('\n')}`; }
-  t += `\n\n📊 Série do mês: ${time(sr.tA).sigla} ${sr.vA} x ${sr.vB} ${time(sr.tB).sigla}${sr.campeao ? `\n🏆 ${time(sr.campeao).nome} campeão de ${mesCurto(p.mes)}!` : ''}`;
+  t += `\n\n📊 Série do mês: ${time(sr.tA).sigla} ${sr.vA} x ${sr.vB} ${time(sr.tB).sigla}${sr.campeao ? `\n🏆 ${time(sr.campeao).nome} campeão de ${mesCurto(p.mes)}${sr.criterio === 'no shootout' ? ' no shootout' : ''}!${sr.shootout ? `\n🎯 ${soTexto(sr)}` : ''}` : sr.empatada ? '\n🎯 Série empatada: decisão no shootout' : ''}`;
   if (rg.length) t += `\n\n⚽ Artilharia do mês\n${rg.map(r => `${r.pos}º ${nomeJ(r.id)} – ${r.v}`).join('\n')}`;
   if (ra.length) t += `\n\n🅰️ Assistências do mês\n${ra.map(r => `${r.pos}º ${nomeJ(r.id)} – ${r.v}`).join('\n')}`;
   if (p.eventos.some(e => e.diarista || e.assistDiarista)) t += `\n\n* Gols e assistências de diaristas não contam no ranking.`;
@@ -1473,7 +1515,7 @@ async function arte(p, W, H) {
   yb += hCol + G + extra;
   if (temSerie) {
     const w = W - 2 * M; rr(M, yb, w, hSerie, hSerie / 2); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2 * u; x.strokeStyle = 'rgba(245,179,1,.4)'; x.stroke();
-    const tS = sr.campeao ? `${(time(sr.campeao).sigla || '').toUpperCase()} CAMPEÃO DE ${mesCurto(p.mes).toUpperCase()}!` : `SÉRIE DO MÊS:  ${time(sr.tA).sigla} ${sr.vA} × ${sr.vB} ${time(sr.tB).sigla}` + (sr.emp ? `  •  ${sr.emp} EMPATE${sr.emp > 1 ? 'S' : ''}` : '');
+    const tS = sr.campeao ? `${(time(sr.campeao).sigla || '').toUpperCase()} CAMPEÃO DE ${mesCurto(p.mes).toUpperCase()}${sr.criterio === 'no shootout' ? ' NO SHOOTOUT' : ''}!` : sr.empatada ? `SÉRIE ${sr.vA} × ${sr.vB}  •  DECISÃO NO SHOOTOUT` : `SÉRIE DO MÊS:  ${time(sr.tA).sigla} ${sr.vA} × ${sr.vB} ${time(sr.tB).sigla}` + (sr.emp ? `  •  ${sr.emp} EMPATE${sr.emp > 1 ? 'S' : ''}` : '');
     T(tS, W / 2, yb + hSerie / 2 + 11 * u, 30, sr.campeao ? '#f5b301' : '#fff', { peso: 800, max: w - 40 * u });
     yb += hSerie + G + extra;
   }
@@ -1684,6 +1726,397 @@ function confirmar(tit, txt, ok) {
   modal(`<h2>${esc(tit)}</h2><p class="muted">${esc(txt)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn pri" data-a="ok">Confirmar</button></div>`, { ok: () => { fecharModal(); ok(); } });
 }
 
+/* =================== Copa Neo SJ: organizador de torneio =================== */
+const CX_CORES = ['#2f6bff', '#e5364b', '#f5b301', '#19b36b', '#8e44ff', '#ff7a1a', '#15b8c9', '#e84393'];
+const CX_LETRAS = 'ABCDEFGH';
+function cxBase(local) {
+  return { id: 'copa-' + uid(), nome: 'COPA NEO SJ', data: '2027-01-18', hora: '19:00', local: local || 'Arena Lobos', nTimes: 4, duracao: 10, duracaoFinal: 15, troca: 3, intervaloFinal: 5, pontos: { v: 3, e: 1 }, desempate: 'saldo', inscritos: [], times: [], jogos: [], criadoEm: Date.now() };
+}
+function cxNormalizar(c, s) {
+  const b = cxBase((s && s.config && s.config.local) || 'Arena Lobos');
+  c = Object.assign(b, c || {}); c.pontos = Object.assign({ v: 3, e: 1 }, c.pontos || {});
+  ['inscritos', 'times', 'jogos'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+  c.nTimes = Math.min(8, Math.max(2, Number(c.nTimes) || 4));
+  c.times.forEach((t, i) => { t.jogadores = Array.isArray(t.jogadores) ? t.jogadores : []; t.goleiro = t.goleiro || ''; t.cor = t.cor || CX_CORES[i % 8]; t.escudo = t.escudo || ''; });
+  c.jogos.forEach(g => { g.eventos = Array.isArray(g.eventos) ? g.eventos : []; g.relogio = Object.assign({ rodando: false, inicio: 0, acumulado: 0 }, g.relogio || {}); });
+  cxAjustarTimes(c);
+  return c;
+}
+function cxAjustarTimes(c) {
+  while (c.times.length < c.nTimes) { const i = c.times.length; c.times.push({ id: 'ct-' + uid(), nome: 'Time ' + CX_LETRAS[i], cor: CX_CORES[i % 8], escudo: '', jogadores: [], goleiro: '' }); }
+  if (c.times.length > c.nTimes) c.times = c.times.slice(0, c.nTimes);
+}
+function cxAtual() {
+  S.copas = S.copas || [];
+  let c = S.copas.find(x => x.id === UI.copaId) || S.copas[S.copas.length - 1];
+  if (!c) { c = cxNormalizar(cxBase(S.config.local), S); S.copas.push(c); }
+  UI.copaId = c.id; return c;
+}
+const cxT = (c, id) => c.times.find(t => t.id === id) || { id, nome: 'A definir', cor: '#667', escudo: '', jogadores: [], goleiro: '' };
+const cxI = (c, id) => c.inscritos.find(i => i.id === id);
+const cxNome = (c, id) => { const i = cxI(c, id); if (!i) return 'Jogador removido'; const j = i.jogadorId && jog(i.jogadorId); return j ? (j.apelido || j.nome) : i.nome; };
+const cxTimeDe = (c, iid) => c.times.find(t => t.goleiro === iid || t.jogadores.includes(iid));
+const cxSemTime = c => c.inscritos.filter(i => !cxTimeDe(c, i.id));
+const cxEscudo = (t, cls = 'av sm') => t && t.escudo ? `<img class="${cls}" src="${esc(t.escudo)}" alt="" style="object-fit:contain;background:none">` : `<span class="${cls}" style="display:grid;place-items:center;font-weight:900;background:${esc((t && t.cor) || '#445')};color:#fff">${esc(((t && t.nome) || '?').replace(/^time\s+/i, '').slice(0, 1).toUpperCase())}</span>`;
+const cxAv = (c, iid, cls = 'av sm') => { const i = cxI(c, iid), j = i && i.jogadorId && jog(i.jogadorId); return j ? av(j, cls) : `<span class="${cls}" style="display:grid;place-items:center;font-weight:900;color:var(--mut)">${esc(cxNome(c, iid).slice(0, 1))}</span>`; };
+function cxPlacar(g) {
+  const gols = g.eventos.filter(e => e.tipo === 'gol');
+  if (g.manual && !gols.length) return { A: g.manual.A, B: g.manual.B };
+  return { A: gols.filter(e => e.timeId === g.A).length, B: gols.filter(e => e.timeId === g.B).length };
+}
+const cxGrupos = c => c.jogos.filter(g => g.fase === 'grupos').sort((a, b) => a.ordem - b.ordem);
+const cxFinal = c => c.jogos.find(g => g.fase === 'final');
+const cxGruposFim = c => { const gs = cxGrupos(c); return gs.length > 0 && gs.every(g => g.status === 'encerrada'); };
+function cxClassificacao(c) {
+  const L = {}; c.times.forEach(t => { L[t.id] = { id: t.id, P: 0, J: 0, V: 0, E: 0, D: 0, GP: 0, GC: 0, SG: 0 }; });
+  const h2h = {};
+  cxGrupos(c).filter(g => g.status === 'encerrada' && L[g.A] && L[g.B]).forEach(g => {
+    const pl = cxPlacar(g), a = L[g.A], b = L[g.B];
+    a.J++; b.J++; a.GP += pl.A; a.GC += pl.B; b.GP += pl.B; b.GC += pl.A;
+    if (pl.A > pl.B) { a.V++; b.D++; a.P += c.pontos.v; h2h[g.A + '>' + g.B] = (h2h[g.A + '>' + g.B] || 0) + 3; }
+    else if (pl.B > pl.A) { b.V++; a.D++; b.P += c.pontos.v; h2h[g.B + '>' + g.A] = (h2h[g.B + '>' + g.A] || 0) + 3; }
+    else { a.E++; b.E++; a.P += c.pontos.e; b.P += c.pontos.e; h2h[g.A + '>' + g.B] = (h2h[g.A + '>' + g.B] || 0) + 1; h2h[g.B + '>' + g.A] = (h2h[g.B + '>' + g.A] || 0) + 1; }
+  });
+  const lin = Object.values(L); lin.forEach(r => { r.SG = r.GP - r.GC; });
+  const cd = (x, y) => (h2h[y.id + '>' + x.id] || 0) - (h2h[x.id + '>' + y.id] || 0);
+  const crit = c.desempate === 'confronto' ? [cd, (x, y) => y.SG - x.SG, (x, y) => y.GP - x.GP] : [(x, y) => y.SG - x.SG, (x, y) => y.GP - x.GP, cd];
+  lin.sort((x, y) => (y.P - x.P) || crit.reduce((r, f) => r || f(x, y), 0) || (y.V - x.V) || cxT(c, x.id).nome.localeCompare(cxT(c, y.id).nome, 'pt-BR'));
+  const chave = r => [r.P, r.SG, r.GP].join('|');
+  lin.forEach((r, i) => { r.pos = i + 1; r.empatado = lin.some(o => o !== r && chave(o) === chave(r) && cd(r, o) === 0); });
+  return lin;
+}
+/* Todos contra todos, com a ordem dos jogos montada para ninguém jogar duas seguidas quando dá */
+function cxRodadas(ids) {
+  const t = ids.slice(); if (t.length % 2) t.push(null);
+  const n = t.length, R = [];
+  for (let r = 0; r < n - 1; r++) { const ro = []; for (let i = 0; i < n / 2; i++) { const a = t[i], b = t[n - 1 - i]; if (a && b) ro.push(r % 2 ? [b, a] : [a, b]); } R.push(ro); t.splice(1, 0, t.pop()); }
+  return R;
+}
+function cxOrdenar(jogos) {
+  const rest = jogos.slice(), seq = [], ult = {}, qtd = {};
+  while (rest.length) {
+    const k = seq.length; let best = 0, bs = -Infinity;
+    rest.forEach((g, i) => { const gap = t => ult[t] === undefined ? 50 : k - 1 - ult[t]; const s = Math.min(gap(g[0]), gap(g[1])) * 100 + gap(g[0]) + gap(g[1]) - ((qtd[g[0]] || 0) + (qtd[g[1]] || 0)) * 3 - i * .01; if (s > bs) { bs = s; best = i; } });
+    const g = rest.splice(best, 1)[0]; ult[g[0]] = ult[g[1]] = k; qtd[g[0]] = (qtd[g[0]] || 0) + 1; qtd[g[1]] = (qtd[g[1]] || 0) + 1; seq.push(g);
+  }
+  return seq;
+}
+function cxGerar(c) {
+  const seq = cxOrdenar(cxRodadas(c.times.map(t => t.id)).flat());
+  const novo = () => ({ eventos: [], manual: null, shoot: null, status: 'agendada', relogio: { rodando: false, inicio: 0, acumulado: 0 } });
+  c.jogos = seq.map(([A, B], i) => ({ id: 'cj-' + uid(), fase: 'grupos', ordem: i + 1, A, B, ...novo() }));
+  c.jogos.push({ id: 'cj-' + uid(), fase: 'final', ordem: seq.length + 1, A: '', B: '', ...novo() });
+}
+function cxHorario(c, g) {
+  const [h, m] = (c.hora || '19:00').split(':').map(Number); if (isNaN(h)) return '';
+  const passo = (Number(c.duracao) || 10) + (Number(c.troca) || 0), n = cxGrupos(c).length;
+  const min = h * 60 + (m || 0) + (g.fase === 'final' ? n * passo - (Number(c.troca) || 0) + (Number(c.intervaloFinal) || 0) : (g.ordem - 1) * passo);
+  return String(Math.floor(min / 60) % 24).padStart(2, '0') + 'h' + String(min % 60).padStart(2, '0');
+}
+function cxSeguidos(c) {   // times que jogam duas partidas seguidas
+  const gs = cxGrupos(c), out = [];
+  for (let i = 1; i < gs.length; i++) [gs[i].A, gs[i].B].forEach(t => { if (t === gs[i - 1].A || t === gs[i - 1].B) out.push({ t, j: i }); });
+  return out;
+}
+function cxAtualizarFinal(c) {   // a final recebe os 2 primeiros assim que a fase de grupos termina
+  const f = cxFinal(c); if (!f || f.status !== 'agendada' || f.eventos.length) return;
+  if (!cxGruposFim(c)) { f.A = ''; f.B = ''; return; }
+  const cl = cxClassificacao(c); f.A = cl[0] ? cl[0].id : ''; f.B = cl[1] ? cl[1].id : '';
+}
+function cxCampeao(c) {
+  const f = cxFinal(c); if (!f || f.status !== 'encerrada' || !f.A || !f.B) return null;
+  const pl = cxPlacar(f);
+  if (pl.A !== pl.B) return { id: pl.A > pl.B ? f.A : f.B, vice: pl.A > pl.B ? f.B : f.A, shoot: false };
+  if (f.shoot && (f.shoot.vencedor === f.A || f.shoot.vencedor === f.B)) return { id: f.shoot.vencedor, vice: f.shoot.vencedor === f.A ? f.B : f.A, shoot: true };
+  return null;
+}
+function cxStats(c) {
+  const st = {};
+  const add = (id, k) => { if (!id || !cxI(c, id)) return; st[id] = st[id] || { g: 0, a: 0 }; st[id][k]++; };
+  c.jogos.filter(g => g.status !== 'agendada').forEach(g => g.eventos.forEach(e => { if (e.tipo !== 'gol') return; if (!e.contra) add(e.autor, 'g'); add(e.assist, 'a'); }));
+  const lista = k => { const lin = Object.entries(st).filter(([, v]) => v[k] > 0).map(([id, v]) => ({ id, v: v[k], o: v })).sort((a, b) => b.v - a.v || cxNome(c, a.id).localeCompare(cxNome(c, b.id), 'pt-BR')); let pos = 0, last = null; lin.forEach((r, i) => { if (r.v !== last) { pos = i + 1; last = r.v; } r.pos = pos; }); return lin; };
+  return { g: lista('g'), a: lista('a') };
+}
+const cxStatus = g => g.status === 'ao_vivo' ? '<span class="live">Ao vivo</span>' : g.status === 'encerrada' ? '<span class="badge">Encerrado</span>' : '<span class="badge b-sel">Agendado</span>';
+
+/* ---------- telas ---------- */
+function pgCopa() {
+  const c = cxAtual(); cxAtualizarFinal(c);
+  const tab = UI.copaTab || 'times', camp = cxCampeao(c);
+  const TABS = [['times', 'Times'], ['tabela', 'Tabela'], ['class', 'Classificação'], ['stats', 'Estatísticas'], ['config', 'Ajustes']];
+  const quando = [c.data ? diaSemana(c.data) + ', ' + fmtDataCurta(c.data) : 'Data a definir', c.hora ? c.hora.replace(':', 'h') : '', c.local].filter(Boolean).join(' • ');
+  const corpo = { times: cxPgTimes, tabela: cxPgTabela, class: cxPgClass, stats: cxPgStats, config: cxPgConfig }[tab] || cxPgTimes;
+  return `<div class="sec"><span class="eyebrow">Organizador de torneio</span><h1>${esc(c.nome)}</h1><div class="small muted">${esc(quando)} • ${c.times.length} times • ${c.inscritos.length} inscritos</div>
+  ${camp ? `<div class="champ" style="margin-top:10px">${ic('trophy')}${esc(cxT(c, camp.id).nome)} campeão da ${esc(c.nome)}${camp.shoot ? ' no shootout' : ''}</div>` : ''}
+  <div class="chips">${TABS.map(([v, l]) => `<button class="chip ${tab === v ? 'on' : ''}" data-a="cx-tab" data-v="${v}">${l}</button>`).join('')}</div></div>${corpo(c)}`;
+}
+function cxPgTimes(c) {
+  const sem = cxSemTime(c);
+  const linhaJ = (iid, t) => { const i = cxI(c, iid), gk = t ? t.goleiro === iid : i && i.goleiro; return `<div class="dp">${cxAv(c, iid)}<span class="t">${esc(cxNome(c, iid))}${gk ? ' <span class="badge">GOL</span>' : ''}<small>${i && i.jogadorId ? 'Mensalista' : 'Convidado'}</small></span><button class="x" data-a="cx-jog" data-id="${esc(iid)}" aria-label="Opções">⋯</button></div>`; };
+  const cardT = t => { const n = t.jogadores.length + (t.goleiro ? 1 : 0); return `<div class="card cxtime" style="--tc:${esc(t.cor)}"><div class="row" style="gap:12px;flex-wrap:nowrap">
+      <label class="cxesc" title="Enviar escudo">${cxEscudo(t, 'av lg')}<input type="file" accept="image/*" hidden data-in="cx-escudo" data-t="${esc(t.id)}"><span class="tiny">Escudo</span></label>
+      <div style="flex:1;min-width:0;display:grid;gap:6px"><input value="${esc(t.nome)}" data-in="cx-tnome" data-t="${esc(t.id)}" aria-label="Nome do time" style="font-weight:800;text-transform:uppercase">
+      <div class="row" style="gap:8px"><input type="color" value="${esc(t.cor)}" data-in="cx-tcor" data-t="${esc(t.id)}" aria-label="Cor do time" style="width:46px;height:34px;padding:2px"><span class="small muted">${n} jogador${n === 1 ? '' : 'es'}${t.goleiro ? '' : ' • sem goleiro'}</span>${t.escudo ? `<button class="btn sm ghost" data-a="cx-esc-rm" data-t="${esc(t.id)}">Tirar escudo</button>` : ''}</div></div></div>
+      <div class="plist" style="margin-top:10px">${t.goleiro ? linhaJ(t.goleiro, t) : ''}${t.jogadores.map(id => linhaJ(id, t)).join('') || (t.goleiro ? '' : '<p class="tiny muted">Ninguém ainda.</p>')}</div>
+      <button class="btn sm" data-a="cx-add-no-time" data-t="${esc(t.id)}" style="margin-top:8px" ${sem.length ? '' : 'disabled'}>${ic('plus')} Colocar jogador</button></div>`; };
+  return `<div class="sec card" style="display:grid;gap:10px"><h2>1. Inscritos (${c.inscritos.length})</h2>
+    <p class="small muted" style="margin:0">Puxe os mensalistas do cadastro e escreva o nome dos convidados, um por linha. Marque quem é goleiro.</p>
+    <div class="row"><button class="btn sm" data-a="cx-mensalistas">${ic('users')} Puxar mensalistas</button></div>
+    <textarea id="cx-nomes" rows="3" placeholder="Nomes dos convidados (um por linha)"></textarea>
+    <div class="row between"><label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" id="cx-nomes-gk" style="width:20px;height:20px"> São goleiros</label><button class="btn sm pri" data-a="cx-add-nomes">${ic('plus')} Adicionar nomes</button></div></div>
+  <div class="sec card" style="display:grid;gap:10px"><h2>2. Quantos times?</h2>
+    <div class="chips">${[2, 3, 4, 5, 6, 7, 8].map(n => `<button class="chip ${c.nTimes === n ? 'on' : ''}" data-a="cx-ntimes" data-v="${n}">${n} times</button>`).join('')}</div>
+    <div class="row"><button class="btn pri" data-a="cx-sortear">🎲 Sortear times</button><button class="btn sm" data-a="cx-limpar-times">Esvaziar times</button></div>
+    <p class="tiny muted" style="margin:0">O sorteio põe um goleiro em cada time e divide os mensalistas e os convidados por igual. Depois dá para trocar qualquer um de time no ⋯.</p></div>
+  <div class="sec"><h2>3. Times</h2><div class="grid g2">${c.times.map(cardT).join('')}</div></div>
+  <div class="sec card" style="display:grid;gap:8px"><h2>Sem time (${sem.length})</h2><div class="plist">${sem.map(i => linhaJ(i.id, null)).join('') || '<p class="tiny muted">Todos os inscritos já têm time.</p>'}</div></div>`;
+}
+function cxLinhaJogo(c, g) {
+  const f = g.fase === 'final', A = g.A ? cxT(c, g.A) : null, B = g.B ? cxT(c, g.B) : null, pl = cxPlacar(g), jogou = g.status !== 'agendada' || g.manual;
+  const nm = (t, r) => t ? `<div class="tm">${cxEscudo(t, 'crest')}<b>${esc(t.nome)}</b></div>` : `<div class="tm"><span class="crest"></span><b>${r}</b></div>`;
+  return `<a class="mcard ${f ? 'cxfinal' : ''}" href="${A && B ? '#copajogo-' + esc(g.id) : '#copa'}" ${A && B ? '' : 'data-a="cx-final-espera"'}><div class="row between"><span class="eyebrow">${f ? '🏆 Grande final' : 'Jogo ' + g.ordem} • ${esc(cxHorario(c, g))} • ${f ? c.duracaoFinal + ' min corridos' : c.duracao + ' min'}</span>${cxStatus(g)}</div>
+    <div class="score">${nm(A, '1º colocado')}<div class="pl">${jogou && A && B ? `${pl.A}<em>×</em>${pl.B}` : '<em>×</em>'}</div>${nm(B, '2º colocado')}</div>${g.shoot && g.shoot.vencedor ? `<div class="sotag">🎯 ${esc(cxT(c, g.shoot.vencedor).nome)} venceu no shootout${g.shoot.a !== '' && g.shoot.a != null && g.shoot.b !== '' && g.shoot.b != null ? ` (${g.shoot.a} x ${g.shoot.b})` : ''}</div>` : ''}</a>`;
+}
+function cxPgTabela(c) {
+  const gs = cxGrupos(c), prontos = c.times.filter(t => t.jogadores.length || t.goleiro).length;
+  if (!gs.length) return `<div class="sec card" style="display:grid;gap:10px"><h2>Tabela de jogos</h2><p class="small muted" style="margin:0">Todos enfrentam todos. Os ${c.nTimes >= 3 ? '2 melhores' : '2 times'} fazem a final de ${c.duracaoFinal} minutos corridos. Os jogos da fase de grupos têm ${c.duracao} minutos, tempo único.</p>
+    <p class="small" style="margin:0">${c.nTimes} times → ${c.nTimes * (c.nTimes - 1) / 2} jogos + a final.${prontos < c.nTimes ? ` <span class="muted">(${prontos} de ${c.nTimes} times já têm jogadores; dá para gerar assim mesmo.)</span>` : ''}</p>
+    <button class="btn pri" data-a="cx-gerar">⚡ Gerar tabela e ordem dos jogos</button></div>`;
+  const seg = cxSeguidos(c), porTime = {}; gs.forEach(g => { porTime[g.A] = (porTime[g.A] || 0) + 1; porTime[g.B] = (porTime[g.B] || 0) + 1; });
+  return `<div class="sec"><div class="sec-h"><h2>Fase de grupos</h2><div class="row"><button class="btn sm" data-a="cx-texto">${ic('share')} Enviar tabela</button><button class="btn sm ghost" data-a="cx-gerar">Gerar de novo</button></div></div>
+    ${gs.map(g => cxLinhaJogo(c, g)).join('')}
+    <p class="tiny muted">Cada time faz ${Math.max(...Object.values(porTime))} jogos. ${seg.length ? 'Jogam duas seguidas (com 4 times não tem como evitar todas): ' + seg.map(x => `${esc(cxT(c, x.t).nome)} nos jogos ${x.j} e ${x.j + 1}`).join('; ') + '.' : 'Ninguém joga duas partidas seguidas.'} Horários previstos com ${c.troca} min de troca entre os jogos e ${c.intervaloFinal} min antes da final.</p></div>
+  <div class="sec"><h2>Final</h2>${cxFinal(c) ? cxLinhaJogo(c, cxFinal(c)) : ''}<p class="tiny muted">${cxGruposFim(c) ? 'Os finalistas já estão definidos pela classificação.' : 'Os dois primeiros da classificação entram aqui quando a fase de grupos acabar.'} Empate na final vai para o shootout.</p></div>`;
+}
+function cxPgClass(c) {
+  const cl = cxClassificacao(c), gs = cxGrupos(c);
+  if (!gs.length) return '<div class="sec"><p class="muted">Gere a tabela na aba Tabela para começar a classificação.</p></div>';
+  const feitos = gs.filter(g => g.status === 'encerrada').length;
+  return `<div class="sec"><h2>Classificação</h2><div class="card" style="padding:6px 4px;overflow-x:auto"><table class="cxtab"><thead><tr><th>#</th><th style="text-align:left">Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th></tr></thead><tbody>
+    ${cl.map(r => { const t = cxT(c, r.id); return `<tr class="${r.pos <= 2 ? 'cxq' : ''}"><td><b>${r.pos}</b></td><td style="text-align:left"><span class="row" style="gap:8px;flex-wrap:nowrap">${cxEscudo(t)}<b style="text-transform:uppercase">${esc(t.nome)}</b>${r.empatado && r.J ? ' <span class="badge">empate</span>' : ''}</span></td><td><b>${r.P}</b></td><td>${r.J}</td><td>${r.V}</td><td>${r.E}</td><td>${r.D}</td><td>${r.GP}</td><td>${r.GC}</td><td>${r.SG > 0 ? '+' : ''}${r.SG}</td></tr>`; }).join('')}</tbody></table></div>
+  <p class="tiny muted">${feitos} de ${gs.length} jogos encerrados. Os 2 primeiros (em destaque) vão para a final. Vitória vale ${c.pontos.v} ponto${c.pontos.v === 1 ? '' : 's'}, empate ${c.pontos.e}. Desempate: ${c.desempate === 'confronto' ? 'confronto direto, saldo de gols e gols pró' : 'saldo de gols, gols pró e confronto direto'} (muda em Ajustes).</p></div>`;
+}
+function cxPgStats(c) {
+  const st = cxStats(c), camp = cxCampeao(c);
+  const lista = (lin, un) => lin.length ? `<div class="plist">${lin.map(r => { const t = cxTimeDe(c, r.id); return `<div class="rk"><span class="pos ${r.pos === 1 ? 'p1' : ''}">${r.pos}º</span>${cxAv(c, r.id)}<span class="t"><b>${esc(cxNome(c, r.id))}</b><small>${t ? esc(t.nome) : 'Sem time'}</small></span><span class="v">${r.v}<small class="tiny muted" style="display:block;text-align:right;font-size:.6rem">${un}</small></span></div>`; }).join('')}</div>` : '<p class="muted small">Sem registros ainda.</p>';
+  const lider = (lin, tit, un) => { const top = lin.filter(r => r.pos === 1); return `<div class="kpi"><span>${tit}</span><b style="font-size:1.05rem;margin-top:6px;text-transform:uppercase">${top.length ? (top.length > 3 ? top.slice(0, 2).map(r => esc(cxNome(c, r.id))).join(', ') + ` e mais ${top.length - 2}` : top.map(r => esc(cxNome(c, r.id))).join(' e ')) : 'A definir'}</b><span>${top.length ? top[0].v + ' ' + un + (top.length > 1 ? ' • empatados' : '') : 'Prêmio individual'}</span></div>`; };
+  return `<div class="sec"><h2>Premiação</h2><div class="kpis">
+    <div class="kpi"><span>🏆 Campeão</span><b style="font-size:1.05rem;margin-top:6px;text-transform:uppercase">${camp ? esc(cxT(c, camp.id).nome) : 'A definir'}</b><span>Troféu e medalhas</span></div>
+    ${lider(st.g, '⚽ Artilheiro', 'gols')}${lider(st.a, '🅰️ Maior assistente', 'assist.')}</div></div>
+  <div class="sec"><h2>Artilharia</h2>${lista(st.g, 'gols')}</div>
+  <div class="sec"><h2>Assistências</h2>${lista(st.a, 'assist.')}</div>
+  <p class="tiny muted sec">Conta os gols e as assistências de todos os jogos da Copa, final incluída. Gol contra não entra na artilharia.</p>`;
+}
+function cxPgConfig(c) {
+  const f = (l, inp) => `<div class="field"><label>${l}</label>${inp}</div>`;
+  return `<div class="sec card" style="display:grid;gap:10px"><h2>Dados da Copa</h2>
+    ${f('Nome', `<input value="${esc(c.nome)}" data-in="cx-cfg" data-k="nome">`)}
+    <div class="grid g2">${f('Data', `<input type="date" value="${esc(c.data)}" data-in="cx-cfg" data-k="data">`)}${f('Início', `<input type="time" value="${esc(c.hora)}" data-in="cx-cfg" data-k="hora">`)}</div>
+    ${f('Local', `<input value="${esc(c.local)}" data-in="cx-cfg" data-k="local">`)}</div>
+  <div class="sec card" style="display:grid;gap:10px"><h2>Regras</h2>
+    <div class="grid g2">${f('Duração dos jogos (min)', `<input type="number" min="1" value="${esc(c.duracao)}" data-in="cx-cfg" data-k="duracao" data-n="1">`)}${f('Duração da final (min)', `<input type="number" min="1" value="${esc(c.duracaoFinal)}" data-in="cx-cfg" data-k="duracaoFinal" data-n="1">`)}</div>
+    <div class="grid g2">${f('Troca entre jogos (min)', `<input type="number" min="0" value="${esc(c.troca)}" data-in="cx-cfg" data-k="troca" data-n="1">`)}${f('Intervalo antes da final (min)', `<input type="number" min="0" value="${esc(c.intervaloFinal)}" data-in="cx-cfg" data-k="intervaloFinal" data-n="1">`)}</div>
+    <div class="grid g2">${f('Pontos por vitória', `<input type="number" min="0" value="${esc(c.pontos.v)}" data-in="cx-cfg" data-k="pv" data-n="1">`)}${f('Pontos por empate', `<input type="number" min="0" value="${esc(c.pontos.e)}" data-in="cx-cfg" data-k="pe" data-n="1">`)}</div>
+    ${f('Desempate na classificação', `<select data-in="cx-cfg" data-k="desempate"><option value="saldo" ${c.desempate !== 'confronto' ? 'selected' : ''}>Saldo de gols → gols pró → confronto direto</option><option value="confronto" ${c.desempate === 'confronto' ? 'selected' : ''}>Confronto direto → saldo de gols → gols pró</option></select>`)}
+    <p class="tiny muted" style="margin:0">Empate na final é decidido no shootout.</p></div>
+  <div class="sec row"><button class="btn danger sm" data-a="cx-zerar">${ic('trash')} Apagar resultados da Copa</button></div>`;
+}
+function pgCopaJogo(id) {
+  const c = cxAtual(), g = c.jogos.find(x => x.id === id);
+  if (!g || !g.A || !g.B) return '<p class="muted sec">Jogo não encontrado. <a href="#copa">Voltar para a Copa</a></p>';
+  const A = cxT(c, g.A), B = cxT(c, g.B), pl = cxPlacar(g), f = g.fase === 'final', enc = g.status === 'encerrada';
+  const dur = (f ? c.duracaoFinal : c.duracao) * 60000, ms = relogioMs(g);
+  const evs = g.eventos.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const evL = e => { const t = cxT(c, e.timeId); return `<div class="ev" style="--tc:${esc(t.cor)}"><span class="min">${esc(e.min || '--:--')}</span><span class="t"><b>⚽ ${e.contra ? 'Gol contra' + (e.autor ? ' de ' + esc(cxNome(c, e.autor)) : '') : e.autor ? esc(cxNome(c, e.autor)) : 'Autor não identificado'}</b><small>${esc(t.nome)} • ${e.assist ? 'Assistência: ' + esc(cxNome(c, e.assist)) : 'Sem assistência'}</small></span>${enc ? '' : `<button class="x" data-a="cx-ev-apagar" data-id="${esc(e.id)}" aria-label="Apagar">${ic('trash')}</button>`}</div>`; };
+  const empate = f && pl.A === pl.B && (enc || ms >= dur);
+  const so = g.shoot || {};
+  const shoot = empate ? `<div class="sec card sobox"><b>🎯 Final empatada: shootout</b><p class="small muted" style="margin:0">Quem venceu o shootout?</p>
+    <div class="grid g2" style="gap:8px">${[A, B].map(t => `<button class="btn ${so.vencedor === t.id ? 'pri' : ''}" data-a="cx-shoot" data-t="${esc(t.id)}">${cxEscudo(t)} ${esc(t.nome)}</button>`).join('')}</div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><span class="small muted" style="flex:1">Placar do shootout (opcional)</span><input type="number" min="0" style="width:64px;text-align:center" value="${esc(so.a ?? '')}" data-in="cx-shoot-a" aria-label="Shootout ${esc(A.nome)}"><b>×</b><input type="number" min="0" style="width:64px;text-align:center" value="${esc(so.b ?? '')}" data-in="cx-shoot-b" aria-label="Shootout ${esc(B.nome)}"></div></div>` : '';
+  const camp = cxCampeao(c);
+  return `<div class="sec"><a class="small" href="#copa" data-a="cx-voltar-tabela">← ${esc(c.nome)}</a><span class="eyebrow" style="display:block">${f ? '🏆 Grande final' : 'Jogo ' + g.ordem} • ${esc(cxHorario(c, g))} • ${f ? c.duracaoFinal + ' min corridos' : c.duracao + ' min, tempo único'}</span><h1>${esc(A.nome)} × ${esc(B.nome)}</h1></div>
+  <div class="sec card sb ${g.status === 'ao_vivo' ? 'aovivo' : ''}"><div class="sbt" style="--tc:${esc(A.cor)}">${cxEscudo(A, 'crest')}<b>${esc(A.nome)}</b></div><div class="sbm"><div class="pl">${pl.A}<em>×</em>${pl.B}</div>${cxStatus(g)}${so.vencedor && empate ? `<span class="sotag">🎯 ${esc(cxT(c, so.vencedor).nome)} no shootout</span>` : ''}</div><div class="sbt" style="--tc:${esc(B.cor)}">${cxEscudo(B, 'crest')}<b>${esc(B.nome)}</b></div></div>
+  ${camp && f ? `<div class="sec"><div class="champ">${ic('trophy')}${esc(cxT(c, camp.id).nome)} campeão da ${esc(c.nome)}${camp.shoot ? ' no shootout' : ''}!</div></div>` : ''}
+  ${enc ? '' : `<div class="sec card mc" style="display:grid;gap:10px"><div class="clockwrap"><div class="clock ${ms >= dur ? 'over' : ''}" data-cxclock>${mmss(Math.max(0, dur - ms))}</div><div class="extra" data-cxextra>${ms >= dur ? '+' + mmss(ms - dur) : ''}</div></div>
+    <div class="prog"><i data-cxprog style="transform:scaleX(${Math.min(1, ms / dur)})"></i></div>
+    <div class="ctlrow"><button class="cbtn" data-a="cx-rl-zerar">${ic('reset', '')}<small>Zerar</small></button><button class="playbtn ${g.relogio.rodando ? 'on' : ''}" data-a="cx-rl" aria-label="${g.relogio.rodando ? 'Pausar' : 'Iniciar'}">${ic(g.relogio.rodando ? 'pause' : 'play', '')}</button><span style="width:52px"></span></div>
+    <div class="estado">Cronômetro regressivo de ${f ? c.duracaoFinal : c.duracao} minutos${f ? ', corridos' : ''}</div></div>
+  <div class="sec"><div class="bigbtns">${[A, B].map((t, i) => `<button class="bigbtn" style="background:${esc(t.cor)}" data-a="cx-gol" data-t="${esc(t.id)}"><span class="gi">⚽</span>Gol ${esc(t.nome)}</button>`).join('')}</div>
+    <details style="margin-top:6px"><summary class="small" style="cursor:pointer">Lançar só o placar, sem os lances</summary><div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><input type="number" min="0" id="cxmA" value="${g.manual ? esc(g.manual.A) : ''}" style="width:70px;text-align:center" aria-label="Gols ${esc(A.nome)}"><b>×</b><input type="number" min="0" id="cxmB" value="${g.manual ? esc(g.manual.B) : ''}" style="width:70px;text-align:center" aria-label="Gols ${esc(B.nome)}"><button class="btn sm" data-a="cx-manual">Salvar placar</button></div><p class="tiny muted">Os gols lançados lance a lance têm prioridade e contam na artilharia.</p></details></div>`}
+  ${shoot}
+  <div class="sec"><h2>Lances</h2><div class="tl">${evs.map(evL).join('') || '<p class="muted small">Nenhum gol registrado.</p>'}</div></div>
+  <div class="sec row">${enc ? `<button class="btn" data-a="cx-reabrir">Reabrir jogo</button><a class="btn pri" href="#copa" data-a="cx-voltar-tabela">Ver tabela</a>` : `<button class="btn full ${g.status === 'ao_vivo' ? 'pri' : ''}" data-a="cx-encerrar">Encerrar jogo</button>`}</div>`;
+}
+let cxTimer = null;
+function cxTick(id) {
+  clearTimeout(cxTimer);
+  const passo = () => {
+    if (!S || rota() !== 'copajogo-' + id) return;
+    const c = cxAtual(), g = c.jogos.find(x => x.id === id); if (!g) return;
+    const dur = (g.fase === 'final' ? c.duracaoFinal : c.duracao) * 60000, ms = relogioMs(g), over = ms >= dur;
+    $$('[data-cxclock]').forEach(el => { el.textContent = mmss(Math.max(0, dur - ms)); el.classList.toggle('over', over); });
+    $$('[data-cxextra]').forEach(el => { el.textContent = over ? '+' + mmss(ms - dur) : ''; });
+    $$('[data-cxprog]').forEach(el => { el.style.transform = `scaleX(${Math.min(1, ms / dur)})`; });
+    if (over && g.relogio.rodando && UI.cxAviso !== id) { UI.cxAviso = id; vib([300, 150, 300]); toast('Tempo esgotado!'); }
+    cxTimer = setTimeout(passo, g.relogio.rodando ? 500 : 1500);
+  };
+  passo();
+}
+function cxGolModal(c, g, tid) {
+  const t = cxT(c, tid), outro = cxT(c, tid === g.A ? g.B : g.A);
+  const e = { id: uid(), tipo: 'gol', timeId: tid, autor: '', assist: '', contra: false, min: mmss(relogioMs(g)), ts: Date.now() };
+  const elenco = tm => [tm.goleiro, ...tm.jogadores].filter(Boolean);
+  const pk = (iid, on, a) => `<button class="pk ${on ? 'on' : ''}" data-a="${a}" data-id="${esc(iid)}">${(() => { const i = cxI(c, iid), j = i && i.jogadorId && jog(i.jogadorId); return j && media(j.foto) ? `<img src="${esc(media(j.foto))}" alt="">` : `<span class="ph">${esc(cxNome(c, iid).slice(0, 1))}</span>`; })()}<b>${esc(cxNome(c, iid))}</b></button>`;
+  const draw = () => {
+    const autores = e.contra ? elenco(outro) : elenco(t), assis = elenco(t).filter(x => x !== e.autor);
+    $('#sheet').innerHTML = `<div class="row between"><h2>⚽ Gol ${esc(t.nome)}</h2><label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" id="cxcontra" style="width:20px;height:20px" ${e.contra ? 'checked' : ''}> Gol contra</label></div>
+    <b>${e.contra ? `Quem fez contra (${esc(outro.nome)})?` : 'Quem fez o gol?'}</b><div class="pick">${autores.map(x => pk(x, e.autor === x, 'cxg-autor')).join('')}<button class="pk alt ${!e.autor ? 'on' : ''}" data-a="cxg-autor" data-id=""><span class="ph">?</span><b>Não sei</b></button></div>
+    ${e.contra ? '' : `<b>Assistência</b><div class="pick"><button class="pk alt ${!e.assist ? 'on' : ''}" data-a="cxg-assist" data-id=""><span class="ph">—</span><b>Sem assistência</b></button>${assis.map(x => pk(x, e.assist === x, 'cxg-assist')).join('')}</div>`}
+    ${autores.length ? '' : '<p class="tiny muted">Este time ainda não tem jogadores. Monte os times na aba Times para escolher o autor.</p>'}
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn pri" data-a="cxg-ok">Confirmar gol</button></div>`;
+  };
+  modal('<div id="sheet" style="display:grid;gap:12px"></div>', {
+    'cxg-autor': b => { e.autor = b.dataset.id; if (e.assist === e.autor) e.assist = ''; draw(); },
+    'cxg-assist': b => { e.assist = b.dataset.id; draw(); },
+    'cxg-ok': () => { if (e.contra) e.assist = ''; g.eventos.push(e); if (g.status === 'agendada') g.status = 'ao_vivo'; vib(60); fecharModal(); commit('Gol registrado!'); render(); }
+  }, draw);
+  MODAL.el.addEventListener('change', ev => { if (ev.target.id === 'cxcontra') { e.contra = ev.target.checked; e.autor = ''; e.assist = ''; draw(); } });
+}
+function cxJogModal(c, iid) {
+  const i = cxI(c, iid); if (!i) return;
+  const atual = cxTimeDe(c, iid);
+  modal(`<h2>${esc(cxNome(c, iid))}</h2>
+    <div class="field"><label>Nome na Copa</label><input id="cxjn" value="${esc(i.nome)}" ${i.jogadorId ? 'disabled' : ''}></div>${i.jogadorId ? '<p class="tiny muted" style="margin-top:-6px">Mensalista: o nome vem do cadastro de jogadores.</p>' : ''}
+    <label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="cxjg" style="width:22px;height:22px" ${i.goleiro ? 'checked' : ''}> <span>É goleiro</span></label>
+    <b>Time</b><div class="grid g2" style="gap:8px">${c.times.map(t => `<button class="btn ${atual && atual.id === t.id ? 'pri' : ''}" data-a="cxj-time" data-t="${esc(t.id)}">${cxEscudo(t)} ${esc(t.nome)}</button>`).join('')}<button class="btn ${atual ? '' : 'pri'}" data-a="cxj-time" data-t="">Sem time</button></div>
+    <div class="row between"><button class="btn danger sm" data-a="cxj-rm">${ic('trash')} Tirar da Copa</button><button class="btn pri" data-a="cxj-ok">Salvar</button></div>`, {
+    'cxj-time': b => { const gk = $('#cxjg').checked; i.goleiro = gk; cxMover(c, iid, b.dataset.t); salvar(); },
+    'cxj-ok': () => salvar(),
+    'cxj-rm': () => { fecharModal(); confirmar('Tirar da Copa?', `${cxNome(c, iid)} sai da lista de inscritos e do time. Os gols já registrados continuam no placar.`, () => { cxMover(c, iid, ''); c.inscritos = c.inscritos.filter(x => x.id !== iid); commit('Inscrito removido.'); render(); }); }
+  });
+  function salvar() {
+    const n = $('#cxjn'); if (n && !i.jogadorId && n.value.trim()) i.nome = n.value.trim();
+    const gk = $('#cxjg').checked; if (gk !== i.goleiro) { i.goleiro = gk; const t = cxTimeDe(c, iid); if (t) cxMover(c, iid, t.id); }
+    fecharModal(); commit(); render();
+  }
+}
+function cxMover(c, iid, tid) {   // coloca no time (goleiro vai para a vaga de goleiro se estiver livre)
+  c.times.forEach(t => { t.jogadores = t.jogadores.filter(x => x !== iid); if (t.goleiro === iid) t.goleiro = ''; });
+  const t = c.times.find(x => x.id === tid); if (!t) return;
+  const i = cxI(c, iid);
+  if (i && i.goleiro && !t.goleiro) t.goleiro = iid; else t.jogadores.push(iid);
+}
+function cxSortear(c) {
+  const emb = a => { const r = new Uint32Array(a.length); crypto.getRandomValues(r); return a.map((x, k) => [r[k], x]).sort((p, q) => p[0] - q[0]).map(p => p[1]); };
+  c.times.forEach(t => { t.jogadores = []; t.goleiro = ''; });
+  const gks = emb(c.inscritos.filter(i => i.goleiro).map(i => i.id));
+  const linha = c.inscritos.filter(i => !i.goleiro);
+  const mens = emb(linha.filter(i => i.jogadorId).map(i => i.id)), conv = emb(linha.filter(i => !i.jogadorId).map(i => i.id));
+  const ordT = emb(c.times.map((t, k) => k));
+  gks.forEach((id, k) => { const t = c.times[ordT[k % c.times.length]]; if (!t.goleiro) t.goleiro = id; else t.jogadores.push(id); });
+  let k = 0; [...mens, ...conv].forEach(id => { c.times[ordT[k % c.times.length]].jogadores.push(id); k++; });
+}
+async function cxReduzirEscudo(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const L = 320, cv = document.createElement('canvas'); cv.width = L; cv.height = L; const x = cv.getContext('2d');
+  const s = Math.min(L / img.naturalWidth, L / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+  x.drawImage(img, (L - w) / 2, (L - h) / 2, w, h);   // escudo inteiro, sem cortar nem distorcer
+  let d = cv.toDataURL('image/webp', 0.9); if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/png');
+  return d;
+}
+function cxTexto(c) {
+  const cl = cxClassificacao(c), st = cxStats(c), camp = cxCampeao(c);
+  const jg = g => { const A = g.A ? cxT(c, g.A).nome : '1º colocado', B = g.B ? cxT(c, g.B).nome : '2º colocado', pl = cxPlacar(g), jogou = (g.status !== 'agendada' || g.manual) && g.A && g.B; return `${g.fase === 'final' ? '🏆 FINAL' : 'Jogo ' + g.ordem} • ${cxHorario(c, g)} — ${A} ${jogou ? pl.A + ' x ' + pl.B : 'x'} ${B}${g.shoot && g.shoot.vencedor ? ` (${cxT(c, g.shoot.vencedor).nome} no shootout)` : ''}`; };
+  let t = `🏆 ${c.nome}\n📅 ${c.data ? diaSemana(c.data) + ', ' + fmtDataCurta(c.data) : 'Data a definir'}${c.hora ? ' • ' + c.hora.replace(':', 'h') : ''} • ${c.local}\n\n⚽ Jogos de ${c.duracao} min • Final de ${c.duracaoFinal} min corridos\n\n${cxGrupos(c).map(jg).join('\n')}${cxFinal(c) ? '\n' + jg(cxFinal(c)) : ''}`;
+  if (cxGrupos(c).some(g => g.status === 'encerrada')) t += `\n\n📊 Classificação\n${cl.map(r => `${r.pos}º ${cxT(c, r.id).nome} – ${r.P} pts (${r.V}V ${r.E}E ${r.D}D, saldo ${r.SG > 0 ? '+' : ''}${r.SG})`).join('\n')}`;
+  if (st.g.length) t += `\n\n⚽ Artilharia\n${st.g.slice(0, 5).map(r => `${r.pos}º ${cxNome(c, r.id)} – ${r.v}`).join('\n')}`;
+  if (st.a.length) t += `\n\n🅰️ Assistências\n${st.a.slice(0, 5).map(r => `${r.pos}º ${cxNome(c, r.id)} – ${r.v}`).join('\n')}`;
+  if (camp) t += `\n\n🏆 Campeão: ${cxT(c, camp.id).nome}${camp.shoot ? ' (no shootout)' : ''}`;
+  return t + '\n\n#LigaNeoSJ';
+}
+async function cxCompartilhar(c) {
+  const t = cxTexto(c);
+  try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(t); toast('Tabela copiada. É só colar no WhatsApp.'); } catch (e) { modal(`<h2>Tabela da Copa</h2><textarea rows="14" readonly>${esc(t)}</textarea><button class="btn pri" data-a="fechar">Fechar</button>`); }
+}
+const CX_ACOES = {
+  'cx-tab': b => { UI.copaTab = b.dataset.v; render(); },
+  'cx-voltar-tabela': () => { UI.copaTab = 'tabela'; if (location.hash === '#copa') render(); else location.hash = '#copa'; },
+  'cx-final-espera': () => toast('A final é definida quando a fase de grupos acabar.'),
+  'cx-mensalistas': () => {
+    const c = cxAtual(), ja = new Set(c.inscritos.map(i => i.jogadorId).filter(Boolean)), sel = new Set();
+    const lst = ativos().filter(j => !ja.has(j.id)).sort((a, b) => (a.apelido || a.nome).localeCompare(b.apelido || b.nome, 'pt-BR'));
+    if (!lst.length) { toast('Todos os jogadores do cadastro já estão inscritos.'); return; }
+    const draw = () => { $('#cxml').innerHTML = lst.map(j => `<button class="pk ${sel.has(j.id) ? 'on' : ''}" data-a="cxm-t" data-id="${esc(j.id)}">${media(j.foto) ? `<img src="${esc(media(j.foto))}" alt="">` : `<span class="ph">${esc((j.apelido || j.nome).slice(0, 1))}</span>`}<b>${esc(j.apelido || j.nome)}</b></button>`).join(''); $('#cxmn').textContent = sel.size; };
+    modal(`<h2>Puxar mensalistas</h2><p class="small muted">Toque em quem vai jogar a Copa. Goleiros do cadastro já entram marcados como goleiro.</p><div class="row"><button class="btn sm" data-a="cxm-todos">Marcar todos</button></div><div class="pick" id="cxml"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn pri" data-a="cxm-ok">Adicionar (<span id="cxmn">0</span>)</button></div>`, {
+      'cxm-t': b => { const id = b.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); draw(); },
+      'cxm-todos': () => { lst.forEach(j => sel.add(j.id)); draw(); },
+      'cxm-ok': () => { lst.filter(j => sel.has(j.id)).forEach(j => c.inscritos.push({ id: 'ci-' + uid(), nome: j.apelido || j.nome, jogadorId: j.id, goleiro: /goleir/i.test(j.posicao || '') })); fecharModal(); commit(sel.size + ' mensalista(s) inscrito(s).'); render(); }
+    }, draw);
+  },
+  'cx-add-nomes': () => {
+    const c = cxAtual(), ta = $('#cx-nomes'), gk = $('#cx-nomes-gk').checked;
+    const nomes = (ta.value || '').split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
+    if (!nomes.length) { toast('Escreva pelo menos um nome.', true); return; }
+    nomes.forEach(n => c.inscritos.push({ id: 'ci-' + uid(), nome: n.slice(0, 40), jogadorId: '', goleiro: gk }));
+    ta.value = ''; commit(nomes.length + ' nome(s) adicionado(s).'); render();
+  },
+  'cx-ntimes': b => {
+    const c = cxAtual(), n = Number(b.dataset.v); if (n === c.nTimes) return;
+    const mudar = () => { if (n < c.times.length) c.times.slice(n).forEach(t => { t.jogadores = []; t.goleiro = ''; }); c.nTimes = n; cxAjustarTimes(c); if (c.jogos.length) c.jogos = []; commit(n + ' times.'); render(); };
+    if (c.jogos.length) confirmar('Mudar a quantidade de times?', 'A tabela de jogos atual será apagada para gerar uma nova.', mudar); else mudar();
+  },
+  'cx-sortear': () => {
+    const c = cxAtual(); if (!c.inscritos.length) { toast('Inscreva os jogadores primeiro.', true); return; }
+    const vai = () => { cxSortear(c); commit('Times sorteados!'); render(); };
+    if (c.times.some(t => t.jogadores.length || t.goleiro)) confirmar('Sortear de novo?', 'Os times atuais serão desfeitos e montados de novo no sorteio.', vai); else vai();
+  },
+  'cx-limpar-times': () => confirmar('Esvaziar os times?', 'Todos os inscritos voltam para "Sem time". Nomes e escudos dos times continuam.', () => { cxAtual().times.forEach(t => { t.jogadores = []; t.goleiro = ''; }); commit(); render(); }),
+  'cx-jog': b => cxJogModal(cxAtual(), b.dataset.id),
+  'cx-add-no-time': b => {
+    const c = cxAtual(), t = cxT(c, b.dataset.t), sem = cxSemTime(c);
+    modal(`<h2>Colocar no ${esc(t.nome)}</h2><div class="pick">${sem.map(i => `<button class="pk" data-a="cxa-ok" data-id="${esc(i.id)}"><span class="ph">${esc(cxNome(c, i.id).slice(0, 1))}</span><b>${esc(cxNome(c, i.id))}${i.goleiro ? ' (GOL)' : ''}</b></button>`).join('')}</div><button class="btn pri" data-a="fechar">Concluir</button>`, {
+      'cxa-ok': x => { cxMover(c, x.dataset.id, t.id); x.remove(); commit(); render(); if (!cxSemTime(c).length) fecharModal(); }
+    });
+  },
+  'cx-esc-rm': b => { const t = cxT(cxAtual(), b.dataset.t); t.escudo = ''; commit(); render(); },
+  'cx-gerar': () => {
+    const c = cxAtual(), vai = () => { cxGerar(c); UI.copaTab = 'tabela'; commit('Tabela gerada!'); render(); };
+    if (c.jogos.some(g => g.status !== 'agendada' || g.manual)) confirmar('Gerar a tabela de novo?', 'Os resultados já lançados nesta Copa serão apagados.', vai);
+    else if (c.jogos.length) confirmar('Gerar a tabela de novo?', 'A ordem dos jogos será refeita.', vai); else vai();
+  },
+  'cx-texto': () => cxCompartilhar(cxAtual()),
+  'cx-zerar': () => confirmar('Apagar os resultados da Copa?', 'Placar, gols e assistências de todos os jogos da Copa serão apagados. Times e tabela continuam.', () => { cxAtual().jogos.forEach(g => { g.eventos = []; g.manual = null; g.shoot = null; g.status = 'agendada'; g.relogio = { rodando: false, inicio: 0, acumulado: 0 }; if (g.fase === 'final') { g.A = ''; g.B = ''; } }); commit('Resultados apagados.'); render(); }),
+  'cx-gol': b => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); if (g) cxGolModal(c, g, b.dataset.t); },
+  'cx-ev-apagar': b => confirmar('Apagar este gol?', 'O placar e a artilharia serão recalculados.', () => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); g.eventos = g.eventos.filter(e => e.id !== b.dataset.id); commit('Gol apagado.'); render(); }),
+  'cx-rl': () => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); if (!g) return; const r = g.relogio; if (r.rodando) { r.acumulado += Date.now() - r.inicio; r.rodando = false; manterTela(false); } else { r.rodando = true; r.inicio = Date.now(); if (g.status === 'agendada') g.status = 'ao_vivo'; manterTela(true); } commit(); render(); },
+  'cx-rl-zerar': () => confirmar('Zerar o cronômetro?', 'Os gols registrados continuam salvos.', () => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); g.relogio = { rodando: false, inicio: 0, acumulado: 0 }; UI.cxAviso = ''; commit(); render(); }),
+  'cx-manual': () => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)), a = $('#cxmA').value, bb = $('#cxmB').value; g.manual = a !== '' && bb !== '' ? { A: Number(a), B: Number(bb) } : null; if (g.manual && g.status === 'agendada') g.status = 'ao_vivo'; commit(g.manual ? 'Placar salvo.' : 'Placar apagado.'); render(); },
+  'cx-encerrar': () => confirmar('Encerrar o jogo?', 'O resultado entra na classificação. Dá para reabrir depois para corrigir.', () => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); if (g.relogio.rodando) { g.relogio.acumulado += Date.now() - g.relogio.inicio; g.relogio.rodando = false; } g.status = 'encerrada'; manterTela(false); cxAtualizarFinal(c); const pl = cxPlacar(g); commit(g.fase === 'final' && pl.A === pl.B ? 'Final empatada: marque quem venceu o shootout.' : 'Jogo encerrado.'); render(); }),
+  'cx-reabrir': () => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); g.status = 'ao_vivo'; commit('Jogo reaberto para correções.'); render(); },
+  'cx-shoot': b => { const c = cxAtual(), g = c.jogos.find(x => x.id === rota().slice(9)); g.shoot = Object.assign({ a: '', b: '' }, g.shoot || {}, { vencedor: b.dataset.t }); commit(cxT(c, b.dataset.t).nome + ' venceu no shootout.'); render(); }
+};
+function cxChange(el, k) {
+  const c = cxAtual();
+  if (k === 'cx-tnome') { const t = cxT(c, el.dataset.t); t.nome = el.value.trim().slice(0, 30) || t.nome; commit(); render(); }
+  else if (k === 'cx-tcor') { cxT(c, el.dataset.t).cor = el.value; commit(); render(); }
+  else if (k === 'cx-escudo') {
+    const f = el.files[0], t = cxT(c, el.dataset.t); if (!f) return;
+    cxReduzirEscudo(f).then(async d => {
+      t.escudo = d; commit('Escudo salvo.'); render();
+      if (SYNC.modo === 'online') { try { const { status, j } = await api('painel-foto', { method: 'POST', body: JSON.stringify({ dataUrl: d, nome: 'copa-escudo-' + t.nome }) }); if (status === 200 && j.url) { t.escudo = j.url; commit(); render(); } } catch (e) {} }
+    }).catch(() => toast('Não foi possível ler a imagem.', true));
+  }
+  else if (k === 'cx-cfg') {
+    const kk = el.dataset.k, v = el.dataset.n ? Math.max(0, Number(el.value) || 0) : el.value;
+    if (kk === 'pv') c.pontos.v = v; else if (kk === 'pe') c.pontos.e = v;
+    else if ((kk === 'duracao' || kk === 'duracaoFinal') && !v) { toast('A duração precisa ser maior que zero.', true); render(); return; }
+    else c[kk] = kk === 'nome' ? (String(v).trim() || 'COPA NEO SJ') : v;
+    commit(); render();
+  }
+  else if (k === 'cx-shoot-a' || k === 'cx-shoot-b') { const g = c.jogos.find(x => x.id === rota().slice(9)); if (!g) return; g.shoot = Object.assign({ vencedor: '', a: '', b: '' }, g.shoot || {}); g.shoot[k === 'cx-shoot-a' ? 'a' : 'b'] = el.value === '' ? '' : Number(el.value); commit(); render(); }
+}
+
 /* =================== Ações =================== */
 const ACOES = {
   fechar: () => fecharModal(),
@@ -1768,7 +2201,10 @@ const ACOES = {
   'moeda-jogo': () => { const p = partidaAtual(); if (!p) return; moeda('Quem começa com a bola?', p.timeA, p.timeB, l => { p.saida = l; commit(time(l === 'A' ? p.timeA : p.timeB).nome + ' começa com a bola.'); render(); }); },
   'freq': () => { const p = partidaAtual(); if (p) freqModal(p); },
   'nt-aj': b => { const p = partidaAtual(); if (!p) return; const id = b.dataset.id, v = Math.round(((Number(p.ajuste[id]) || 0) + Number(b.dataset.v)) * 10) / 10; if (Math.abs(v) > 3) { toast('Ajuste máximo de 3 pontos.', true); return; } if (v) p.ajuste[id] = v; else delete p.ajuste[id]; commit(); render(); },
-  'rk-mes': b => { UI.rkMes = b.dataset.v; render(); }
+  'rk-mes': b => { UI.rkMes = b.dataset.v; render(); },
+  'so-venc': b => { const m = getMes(b.dataset.m); m.shootout = Object.assign({ a: '', b: '' }, m.shootout || {}, { vencedor: b.dataset.t }); commit(time(b.dataset.t).nome + ' venceu no shootout.'); render(); },
+  'so-limpar': b => { const m = getMes(b.dataset.m); m.shootout = null; commit('Shootout apagado.'); render(); },
+  ...CX_ACOES
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
@@ -1785,6 +2221,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const k = e.target.dataset.in; if (!k) return;
+  if (k.startsWith('cx-')) { cxChange(e.target, k); return; }
+  if (k === 'so-a' || k === 'so-b') { const mm = getMes(e.target.dataset.m); if (!mm) return; mm.shootout = Object.assign({ vencedor: '', a: '', b: '' }, mm.shootout || {}); mm.shootout[k === 'so-a' ? 'a' : 'b'] = e.target.value === '' ? '' : Number(e.target.value); if (!mm.shootout.vencedor) { const sr = serie(mm.id), a = mm.shootout.a, bb = mm.shootout.b; if (a !== '' && bb !== '' && a !== bb) mm.shootout.vencedor = a > bb ? sr.tA : sr.tB; } commit(); render(); return; }
   const m = getMes(UI.draftMes);
   if (k === 'dr-data') { m.draft.data = e.target.value; commit(); }
   else if (k === 'dr-hora') { m.draft.hora = e.target.value; commit(); }
